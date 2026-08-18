@@ -1,7 +1,7 @@
 package br.com.SaldoPlus.Controller;
 
 import java.io.IOException;
-import java.util.List;
+import java.util.ArrayList;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -11,183 +11,436 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import br.com.SaldoPlus.DAO.ContaFinanceiraDAO;
+import br.com.SaldoPlus.DAO.TransferenciaDAO;
 import br.com.SaldoPlus.Model.ContaFinanceiraModel;
+import br.com.SaldoPlus.Model.UsuarioModel;
 
 @WebServlet("/ContaFinanceiraController")
 public class ContaFinanceiraController extends HttpServlet {
 
-    private static final long serialVersionUID = 1L;
+	private static final long serialVersionUID = 1L;
 
-    private ContaFinanceiraDAO contaFinanceiraDAO;
+	private ContaFinanceiraDAO contaFinanceiraDAO;
 
-    @Override
-    public void init() throws ServletException {
-        contaFinanceiraDAO = new ContaFinanceiraDAO();
-    }
+	private TransferenciaDAO transferenciaDAO;
 
-    @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+	@Override
+	public void init() throws ServletException {
 
-        String action = request.getParameter("action");
+		contaFinanceiraDAO = new ContaFinanceiraDAO();
 
-        try {
+		transferenciaDAO = new TransferenciaDAO();
+	}
 
-            if (action == null || action.equals("listar")) {
+	@Override
+	protected void doGet(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
 
-                listarContas(request, response);
+		String action = request.getParameter("action");
 
-            } else if (action.equals("editar")) {
+		try {
 
-                carregarEdicao(request, response);
+			if (action == null || action.equals("listar")) {
 
-            } else {
+				listar(request, response);
 
-                response.sendRedirect("dashboard.jsp");
-            }
+			} else if (action.equals("editar")) {
 
-        } catch (Exception e) {
+				carregarEdicao(request, response);
 
-            throw new ServletException(e);
-        }
-    }
+			} else {
 
-    @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+				response.sendRedirect("DashboardController");
+			}
 
-        String action = request.getParameter("action");
+		} catch (Exception e) {
 
-        try {
+			throw new ServletException(e);
+		}
+	}
 
-            switch (action) {
+	@Override
+	protected void doPost(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
 
-                case "adicionar":
-                    adicionarConta(request, response);
-                    break;
+		String action = request.getParameter("action");
 
-                case "editar":
-                    editarConta(request, response);
-                    break;
+		try {
 
-                case "deletar":
-                    deletarConta(request, response);
-                    break;
+			switch (action) {
 
-                default:
-                    listarContas(request, response);
-                    break;
-            }
+			case "adicionar":
+				adicionar(request, response);
+				break;
 
-        } catch (Exception e) {
+			case "editar":
+				editar(request, response);
+				break;
 
-            throw new ServletException(e);
-        }
-    }
+			case "deletar":
+				deletar(request, response);
+				break;
 
-    private void adicionarConta(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+			default:
+				listar(request, response);
+				break;
+			}
 
-        String nome = request.getParameter("nome");
-        String tipo = request.getParameter("tipo");
-        String saldoInicial = request.getParameter("saldoInicial");
+		} catch (Exception e) {
 
-        ContaFinanceiraModel conta = new ContaFinanceiraModel();
+			throw new ServletException(e);
+		}
+	}
 
-        conta.setNomeConta(nome);
-        conta.setTipoConta(tipo);
-        conta.setSaldoInicial(Double.parseDouble(saldoInicial));
+	private void adicionar(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
 
-        boolean cadastrada = contaFinanceiraDAO.cadastrar(conta);
+		try {
 
-        if (cadastrada) {
+			System.out.println("====================================");
+			System.out.println("INICIANDO CADASTRO DE CONTA");
 
-            response.sendRedirect("ContaFinanceiraController?action=listar");
+			UsuarioModel usuario = obterUsuario(request);
 
-        } else {
+			System.out.println("Usuário encontrado:");
+			System.out.println("CPF: " + usuario.getCPF());
+			System.out.println("Nome: " + usuario.getNome());
 
-            request.setAttribute("erro", "Não foi possível cadastrar a conta.");
+			ContaFinanceiraModel conta = criarConta(request);
 
-            request.getRequestDispatcher("/contas.jsp").forward(request, response);
-        }
-    }
+			System.out.println("Dados da conta:");
+			System.out.println("Nome: " + conta.getNomeConta());
+			System.out.println("Tipo: " + conta.getTipoConta());
+			System.out.println("Saldo: " + conta.getSaldoInicial());
+			System.out.println("Banco: " + conta.getBanco());
+			System.out.println("Ativa: " + conta.isAtiva());
 
-    private void carregarEdicao(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+			conta.setUsuarioCPF(usuario.getCPF());
 
-        int id = Integer.parseInt(request.getParameter("id"));
+			System.out.println("CPF colocado na conta: " + conta.getUsuarioCPF());
 
-        ContaFinanceiraModel conta = contaFinanceiraDAO.buscarPorID(id);
+			boolean cadastrada = contaFinanceiraDAO.cadastrar(conta);
 
-        if (conta != null) {
+			System.out.println("Resultado do DAO: " + cadastrada);
 
-            request.setAttribute("conta", conta);
+			if (cadastrada) {
 
-            request.getRequestDispatcher("/editarConta.jsp").forward(request, response);
+				System.out.println("CONTA CADASTRADA COM SUCESSO");
+				System.out.println("====================================");
 
-        } else {
+				response.sendRedirect(request.getContextPath() + "/ContaFinanceiraController?action=listar");
 
-            response.sendRedirect("ContaFinanceiraController?action=listar");
-        }
-    }
+			} else {
 
-    private void editarConta(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+				System.out.println("DAO RETORNOU FALSE");
+				System.out.println("====================================");
 
-        int id = Integer.parseInt(request.getParameter("id"));
+				request.setAttribute("erro", "Não foi possível cadastrar a conta. " + "Verifique o console do Tomcat.");
 
-        String nome = request.getParameter("nome");
-        String tipo = request.getParameter("tipo");
-        String saldoInicial = request.getParameter("saldoInicial");
+				listar(request, response);
+			}
 
-        ContaFinanceiraModel conta = new ContaFinanceiraModel();
+		} catch (Exception e) {
 
-        conta.setID_ContaFinanceira(id);
-        conta.setNomeConta(nome);
-        conta.setTipoConta(tipo);
-        conta.setSaldoInicial(Double.parseDouble(saldoInicial));
+			System.out.println("====================================");
+			System.out.println("ERRO AO CADASTRAR CONTA");
+			System.out.println("====================================");
 
-        boolean atualizado =
-                contaFinanceiraDAO.atualizar(conta);
+			e.printStackTrace();
 
-        if (atualizado) {
+			request.setAttribute("erro", "Erro ao cadastrar conta: " + e.getMessage());
 
-            response.sendRedirect("ContaFinanceiraController?action=listar");
+			try {
 
-        } else {
+				listar(request, response);
 
-            request.setAttribute("erro","Não foi possível atualizar.");
+			} catch (Exception erroListar) {
 
-            request.setAttribute("conta", conta);
+				erroListar.printStackTrace();
 
-            request.getRequestDispatcher("/editarConta.jsp").forward(request, response);
-        }
-    }
+				throw new ServletException(e);
+			}
+		}
+	}
 
-    private void deletarConta(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+	private void carregarEdicao(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
 
-        int id = Integer.parseInt(request.getParameter("id"));
+		int id = Integer.parseInt(request.getParameter("id"));
 
-        boolean excluida = contaFinanceiraDAO.excluir(id);
+		ContaFinanceiraModel conta = contaFinanceiraDAO.buscarPorID(id);
 
-        if (excluida) {
+		if (conta != null) {
 
-            response.sendRedirect("ContaFinanceiraController?action=listar");
+			request.setAttribute("conta", conta);
 
-        } else {
+			request.getRequestDispatcher("/pages/contas_pgs/editar-conta.jsp").forward(request, response);
 
-            request.setAttribute("erro", "Não foi possível excluir a conta.");
+		} else {
 
-            listarContas(request, response);
-        }
-    }
+			response.sendRedirect("ContaFinanceiraController?action=listar");
+		}
+	}
 
-    private void listarContas(HttpServletRequest request,HttpServletResponse response) throws ServletException, IOException {
-    	
-    	HttpSession session = request.getSession(false);
+	private void editar(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 
-    	String cpf = (String) session.getAttribute("CPF");
-    	
-        List<ContaFinanceiraModel> listaContas = contaFinanceiraDAO.listar(cpf);
+		try {
 
-        request.setAttribute("listaContas", listaContas);
+			int id = Integer.parseInt(request.getParameter("id"));
 
-        request.getRequestDispatcher("/contas.jsp").forward(request, response);
+			UsuarioModel usuario = obterUsuario(request);
 
-    }
+			if (usuario == null) {
+				return;
+			}
+
+			ContaFinanceiraModel contaOriginal = contaFinanceiraDAO.buscarPorID(id);
+
+			if (contaOriginal == null) {
+
+				request.setAttribute("erro", "Conta financeira não encontrada.");
+
+				listar(request, response);
+				return;
+			}
+
+			if (!usuario.getCPF().equals(contaOriginal.getUsuarioCPF())) {
+
+				request.setAttribute("erro", "A conta selecionada não pertence ao usuário.");
+
+				listar(request, response);
+				return;
+			}
+
+			ContaFinanceiraModel conta = criarConta(request);
+
+			conta.setID_ContaFinanceira(id);
+
+			conta.setUsuarioCPF(usuario.getCPF());
+
+			String saldoParametro = request.getParameter("saldoInicial");
+
+			if (saldoParametro == null || saldoParametro.trim().isEmpty()) {
+
+				conta.setSaldoInicial(contaOriginal.getSaldoInicial());
+
+			}
+
+			boolean atualizado = contaFinanceiraDAO.atualizar(conta);
+
+			if (atualizado) {
+
+				response.sendRedirect(request.getContextPath() + "/ContaFinanceiraController?action=listar");
+
+			} else {
+
+				request.setAttribute("erro", "Não foi possível atualizar a conta.");
+
+				request.setAttribute("conta", conta);
+
+				request.getRequestDispatcher("/pages/contas_pgs/editar-conta.jsp").forward(request, response);
+			}
+
+		} catch (Exception e) {
+
+			e.printStackTrace();
+
+			request.setAttribute("erro", e.getMessage() != null ? e.getMessage() : "Dados inválidos para a conta.");
+
+			request.getRequestDispatcher("/pages/contas_pgs/editar-conta.jsp").forward(request, response);
+		}
+	}
+
+	private void deletar(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
+
+		try {
+
+			int id = Integer.parseInt(request.getParameter("id"));
+
+			UsuarioModel usuario = obterUsuario(request);
+
+			if (usuario == null) {
+
+				return;
+			}
+
+			ContaFinanceiraModel conta = contaFinanceiraDAO.buscarPorID(id);
+
+			if (conta == null) {
+
+				request.setAttribute("erro", "A conta financeira não foi encontrada.");
+
+				listar(request, response);
+
+				return;
+			}
+
+			if (!usuario.getCPF().equals(conta.getUsuarioCPF())) {
+
+				request.setAttribute("erro", "A conta selecionada não pertence ao usuário logado.");
+
+				listar(request, response);
+
+				return;
+			}
+
+			boolean possuiMovimentacoes = contaFinanceiraDAO.possuiMovimentacoes(id);
+
+			if (possuiMovimentacoes) {
+
+				request.setAttribute("erro",
+						"Não é possível excluir esta conta porque " + "existem movimentações vinculadas a ela. "
+								+ "Para preservar seu histórico financeiro, "
+								+ "desative a conta em vez de excluí-la.");
+
+				listar(request, response);
+
+				return;
+			}
+
+			boolean excluida = contaFinanceiraDAO.excluir(id);
+
+			if (excluida) {
+
+				request.setAttribute("sucesso", "Conta financeira excluída com sucesso.");
+
+			} else {
+
+				request.setAttribute("erro", "Não foi possível excluir a conta.");
+			}
+
+			listar(request, response);
+
+		} catch (NumberFormatException e) {
+
+			request.setAttribute("erro", "ID da conta inválido.");
+
+			listar(request, response);
+
+		} catch (Exception e) {
+
+			e.printStackTrace();
+
+			request.setAttribute("erro", "Ocorreu um erro ao excluir a conta.");
+
+			listar(request, response);
+		}
+	}
+
+	private void listar(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+
+		UsuarioModel usuario = obterUsuario(request);
+
+		String cpf = usuario.getCPF();
+
+		ArrayList<ContaFinanceiraModel> listaContas = contaFinanceiraDAO.listar(cpf);
+
+		double totalSaldoAtual = 0.0;
+
+		double maiorSaldoAtual = 0.0;
+
+		double totalContasDigitais = 0.0;
+
+		double totalPoupanca = 0.0;
+
+		boolean primeiraConta = true;
+
+		for (ContaFinanceiraModel conta : listaContas) {
+
+			if (!conta.isAtiva()) {
+				continue;
+			}
+
+			int idConta = conta.getID_ContaFinanceira();
+
+			double saldoAtual = transferenciaDAO.calcularSaldoAtual(idConta);
+
+			totalSaldoAtual += saldoAtual;
+
+			if (primeiraConta || saldoAtual > maiorSaldoAtual) {
+
+				maiorSaldoAtual = saldoAtual;
+
+				primeiraConta = false;
+			}
+
+			if ("Conta Digital".equalsIgnoreCase(conta.getTipoConta())) {
+
+				totalContasDigitais += saldoAtual;
+			}
+
+			if ("Poupança".equalsIgnoreCase(conta.getTipoConta())) {
+
+				totalPoupanca += saldoAtual;
+			}
+		}
+
+		request.setAttribute("listaContas", listaContas);
+
+		request.setAttribute("totalSaldoAtual", totalSaldoAtual);
+
+		request.setAttribute("maiorSaldoAtual", maiorSaldoAtual);
+
+		request.setAttribute("totalContasDigitais", totalContasDigitais);
+
+		request.setAttribute("totalPoupanca", totalPoupanca);
+
+		request.getRequestDispatcher("/pages/contas_pgs/contas.jsp").forward(request, response);
+	}
+
+	private ContaFinanceiraModel criarConta(HttpServletRequest request) {
+
+		ContaFinanceiraModel conta = new ContaFinanceiraModel();
+
+		String nome = request.getParameter("nomeConta");
+
+		String tipo = request.getParameter("tipoConta");
+
+		String saldo = request.getParameter("saldoInicial");
+
+		String banco = request.getParameter("banco");
+
+		String ativaParametro = request.getParameter("ativa");
+
+		conta.setNomeConta(nome);
+		conta.setTipoConta(tipo);
+
+		if (saldo != null && !saldo.isEmpty()) {
+
+			conta.setSaldoInicial(Double.parseDouble(saldo.replace(",", ".")));
+		}
+
+		conta.setBanco(banco);
+
+		if (ativaParametro == null) {
+
+			conta.setAtiva(true);
+
+		} else {
+
+			conta.setAtiva(Boolean.parseBoolean(ativaParametro));
+		}
+
+		return conta;
+	}
+
+	private UsuarioModel obterUsuario(HttpServletRequest request) throws ServletException {
+
+		HttpSession session = request.getSession(false);
+
+		if (session == null) {
+
+			throw new ServletException("Sessão não encontrada.");
+		}
+
+		UsuarioModel usuario = (UsuarioModel) session.getAttribute("usuario");
+
+		if (usuario == null) {
+
+			throw new ServletException("Usuário não autenticado.");
+		}
+
+		return usuario;
+	}
 }

@@ -1,342 +1,1442 @@
+
 package br.com.SaldoPlus.Controller;
 
 import java.io.IOException;
 import java.sql.Date;
+import java.time.LocalDate;
 import java.util.ArrayList;
-
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
+import br.com.SaldoPlus.DAO.ContaFinanceiraDAO;
+import br.com.SaldoPlus.DAO.CategoriaDAO;
+import br.com.SaldoPlus.DAO.RecorrenciaDAO;
 import br.com.SaldoPlus.DAO.TransferenciaDAO;
+
+import java.io.OutputStream;
+import java.util.HashMap;
+import java.util.Map;
+
+import org.apache.poi.ss.usermodel.BorderStyle;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.DataFormat;
+import org.apache.poi.ss.usermodel.Font;
+import org.apache.poi.ss.usermodel.HorizontalAlignment;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+
+import br.com.SaldoPlus.Model.ContaFinanceiraModel;
+import br.com.SaldoPlus.Model.CategoriaModel;
+import br.com.SaldoPlus.Model.RecorrenciaModel;
 import br.com.SaldoPlus.Model.TransferenciaModel;
+import br.com.SaldoPlus.Model.UsuarioModel;
 
 @WebServlet("/TransferenciaController")
 public class TransferenciaController extends HttpServlet {
 
-    private static final long serialVersionUID = 1L;
+	private static final long serialVersionUID = 1L;
 
-    private TransferenciaDAO transferenciaDAO;
+	private TransferenciaDAO transferenciaDAO;
+	private RecorrenciaDAO recorrenciaDAO;
+	private ContaFinanceiraDAO contaFinanceiraDAO;
+	private CategoriaDAO categoriaDAO;
 
-    @Override
-    public void init() throws ServletException {
-        transferenciaDAO = new TransferenciaDAO();
-    }
+	@Override
+	public void init() throws ServletException {
 
-    @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+		transferenciaDAO = new TransferenciaDAO();
+		recorrenciaDAO = new RecorrenciaDAO();
+		contaFinanceiraDAO = new ContaFinanceiraDAO();
+		categoriaDAO = new CategoriaDAO();
+	}
 
-        String action = request.getParameter("action");
+	@Override
+	protected void doGet(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
 
-        try {
+		String action = request.getParameter("action");
 
-            if (action == null || action.equals("listar")) {
+		try {
 
-                listar(request, response);
+			if (!usuarioLogado(request)) {
+				return;
+			}
 
-            } else if (action.equals("editar")) {
+			if (action == null || action.equals("listar")) {
 
-                carregarEdicao(request, response);
+				listar(request, response);
 
-            } else if (action.equals("porConta")) {
+			} else if (action.equals("novo")) {
 
-                listarPorConta(request, response);
+				novaMovimentacao(request, response);
 
-            } else if (action.equals("porPeriodo")) {
+			} else if (action.equals("editar")) {
 
-                listarPorPeriodo(request, response);
+				carregarEdicao(request, response);
 
-            } else if (action.equals("saldoAtual")) {
+			} else if (action.equals("porConta")) {
 
-                calcularSaldoAtual(request, response);
+				listarPorConta(request, response);
 
-            } else if (action.equals("saldoFuturo")) {
+			} else if (action.equals("porPeriodo")) {
 
-                calcularSaldoFuturo(request, response);
+				listarPorPeriodo(request, response);
 
-            } else if (action.equals("totais")) {
+			} else if (action.equals("filtro")) {
 
-                calcularTotais(request, response);
+				filtrarMovimentacoes(request, response);
 
-            } else {
+			} else if (action.equals("relatorioExcel")) {
 
-                response.sendRedirect("dashboard.jsp");
-            }
+				gerarRelatorioExcel(request, response);
 
-        } catch (Exception e) {
+			} else if (action.equals("saldoAtual")) {
 
-            throw new ServletException(e);
-        }
-    }
+				calcularSaldoAtual(request, response);
 
-    @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+			} else if (action.equals("saldoFuturo")) {
 
-        String action = request.getParameter("action");
+				calcularSaldoFuturo(request, response);
 
-        try {
+			} else if (action.equals("previsao")) {
 
-            switch (action) {
+				abrirPrevisao(request, response);
 
-                case "adicionar":
-                    adicionar(request, response);
-                    break;
+			} else if (action.equals("calcularPrevisao")) {
 
-                case "editar":
-                    editar(request, response);
-                    break;
+				calcularSaldoFuturo(request, response);
 
-                case "deletar":
-                    deletar(request, response);
-                    break;
+			} else if (action.equals("totais")) {
 
-                default:
-                    listar(request, response);
-                    break;
-            }
+				calcularTotais(request, response);
 
-        } catch (Exception e) {
+			} else {
 
-            throw new ServletException(e);
-        }
-    }
+				response.sendRedirect(request.getContextPath() + "/DashboardController");
+			}
 
-    private void adicionar(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
+		} catch (Exception e) {
 
-        try {
+			e.printStackTrace();
 
-            TransferenciaModel transferencia = criarTransferencia(request);
+			throw new ServletException(e);
+		}
+	}
 
-            boolean cadastrada = transferenciaDAO.cadastrar(transferencia);
+	@Override
+	protected void doPost(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
 
-            if (cadastrada) {
+		String action = request.getParameter("action");
 
-                response.sendRedirect("TransferenciaController?action=listar");
+		try {
 
-            } else {
+			if (!usuarioLogado(request)) {
+				return;
+			}
 
-                request.setAttribute("erro","Não foi possível cadastrar a movimentação.");
+			if ("adicionar".equals(action)) {
 
-                request.getRequestDispatcher("/nova-movimentacao.jsp").forward(request, response);
-            }
+				adicionar(request, response);
 
-        } catch (Exception e) {
+			} else if ("editar".equals(action)) {
 
-            request.setAttribute("erro","Dados inválidos.");
+				editar(request, response);
 
-            request.getRequestDispatcher("/nova-movimentacao.jsp").forward(request, response);
-        }
-    }
+			} else if ("deletar".equals(action)) {
 
-    private void carregarEdicao(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
+				deletar(request, response);
 
-        int id = Integer.parseInt(request.getParameter("id"));
+			} else {
 
-        TransferenciaModel transferencia = transferenciaDAO.buscarPorID(id);
+				listar(request, response);
+			}
 
-        if (transferencia != null) {
+		} catch (Exception e) {
 
-            request.setAttribute("transferencia", transferencia);
+			e.printStackTrace();
 
-            request.getRequestDispatcher("/editar-movimentacao.jsp").forward(request, response);
+			throw new ServletException(e);
+		}
+	}
 
-        } else {
+	private boolean usuarioLogado(HttpServletRequest request) throws IOException {
 
-            response.sendRedirect("TransferenciaController?action=listar");
-        }
-    }
+		HttpSession session = request.getSession(false);
 
-    private void editar(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
+		if (session == null || session.getAttribute("usuario") == null) {
 
-        try {
+			request.getSession(true).setAttribute("erro", "É necessário estar logado para acessar esta página.");
 
-            int id = Integer.parseInt(request.getParameter("id"));
+			return false;
+		}
 
-            TransferenciaModel transferencia = criarTransferencia(request);
+		return true;
+	}
 
-            transferencia.setID_Transferencia(id);
+	private UsuarioModel obterUsuario(HttpServletRequest request) {
 
-            boolean atualizado = transferenciaDAO.atualizar(transferencia);
+		HttpSession session = request.getSession(false);
 
-            if (atualizado) {
+		if (session == null) {
+			return null;
+		}
 
-                response.sendRedirect("TransferenciaController?action=listar");
+		return (UsuarioModel) session.getAttribute("usuario");
+	}
 
-            } else {
+	private void novaMovimentacao(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
 
-                request.setAttribute("erro", "Não foi possível atualizar a movimentação.");
+		carregarDadosFormulario(request);
 
-                request.setAttribute("transferencia", transferencia);
+		request.getRequestDispatcher("/pages/movimentacao_pgs/novamovimentacao.jsp").forward(request, response);
+	}
 
-                request.getRequestDispatcher("/editar-movimentacao.jsp").forward(request, response);
-            }
+	private void carregarDadosFormulario(HttpServletRequest request) {
 
-        } catch (Exception e) {
+		UsuarioModel usuario = obterUsuario(request);
 
-            request.setAttribute("erro","Dados inválidos para a movimentação.");
+		if (usuario == null) {
+			return;
+		}
 
-            request.getRequestDispatcher("/editar-movimentacao.jsp").forward(request, response);
-        }
-    }
+		String cpfUsuario = usuario.getCPF();
 
-    private void deletar(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
+		ArrayList<ContaFinanceiraModel> contas = contaFinanceiraDAO.listar(cpfUsuario);
 
-        int id = Integer.parseInt(request.getParameter("id"));
+		ArrayList<CategoriaModel> categorias = categoriaDAO.listarPorUsuario(cpfUsuario);
 
-        boolean excluida = transferenciaDAO.excluir(id);
+		request.setAttribute("listaContas", contas);
 
-        if (excluida) {
+		request.setAttribute("listaCategorias", categorias);
+	}
 
-            response.sendRedirect("TransferenciaController?action=listar");
+	private void adicionar(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
 
-        } else {
+		try {
 
-            request.setAttribute("erro", "A movimentação não foi excluida.");
+			TransferenciaModel transferencia = criarTransferencia(request);
 
-            listar(request, response);
-        }
-    }
+			validarConta(request, transferencia);
 
-    private void listar(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
+			validarCategoria(request, transferencia);
 
-        ArrayList<TransferenciaModel> lista = transferenciaDAO.listar();
+			LocalDate hoje = LocalDate.now();
 
-        request.setAttribute("listaTransferencias", lista);
+			LocalDate dataMovimentacao = transferencia.getDataTransferencia().toLocalDate();
 
-        request.getRequestDispatcher("/movimentacoes.jsp").forward(request, response);
-    }
+			String status = transferencia.getStatusTransferencia();
 
-    private void listarPorConta(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
+			if ("Na Conta".equalsIgnoreCase(status)) {
 
-        int idConta = Integer.parseInt(request.getParameter("idConta"));
+				if (dataMovimentacao.isAfter(hoje)) {
 
-        ArrayList<TransferenciaModel> lista = transferenciaDAO.listarPorConta(idConta);
+					throw new IllegalArgumentException(
+							"Movimentações 'Na Conta' " + "devem possuir a data de hoje " + "ou uma data anterior.");
+				}
 
-        request.setAttribute("listaTransferencias", lista);
+			} else if ("Previsto".equalsIgnoreCase(status)) {
 
-        request.getRequestDispatcher("/movimentacoes.jsp").forward(request, response);
-    }
+				if (!dataMovimentacao.isAfter(hoje)) {
 
-    private void listarPorPeriodo(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
+					throw new IllegalArgumentException("Movimentações 'Previsto' " + "devem possuir uma data futura.");
+				}
+			}
 
-        int idConta = Integer.parseInt(request.getParameter("idConta"));
+			if ("Na Conta".equalsIgnoreCase(status)) {
 
-        Date dataInicio = Date.valueOf(request.getParameter("dataInicio"));
+				if (dataMovimentacao.isAfter(hoje)) {
 
-        Date dataFim = Date.valueOf(request.getParameter("dataFim"));
+					request.setAttribute("erro",
+							"Movimentações 'Na Conta' " + "devem possuir a data de hoje " + "ou uma data anterior.");
 
-        ArrayList<TransferenciaModel> lista = transferenciaDAO.listarPorPeriodo(
-              idConta,
-              dataInicio,
-              dataFim);
+					carregarDadosFormulario(request);
 
-        request.setAttribute("listaTransferencias",lista);
+					request.getRequestDispatcher("/pages/movimentacao_pgs/novamovimentacao.jsp").forward(request,
+							response);
 
-        request.getRequestDispatcher("/movimentacoes.jsp").forward(request, response);
-    }
+					return;
+				}
 
-    private void calcularSaldoAtual(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
+			} else if ("Previsto".equalsIgnoreCase(status)) {
 
-        int idConta = Integer.parseInt(request.getParameter("idConta"));
+				if (!dataMovimentacao.isAfter(hoje)) {
 
-        double saldo = transferenciaDAO.calcularSaldoAtual(idConta);
+					request.setAttribute("erro", "Movimentações 'Previsto' " + "devem possuir uma data futura.");
 
-        request.setAttribute("saldoAtual", saldo);
+					carregarDadosFormulario(request);
 
-        request.getRequestDispatcher("/dashboard.jsp").forward(request, response);
-    }
+					request.getRequestDispatcher("/pages/movimentacao_pgs/novamovimentacao.jsp").forward(request,
+							response);
 
-    private void calcularSaldoFuturo(HttpServletRequest request, HttpServletResponse response)
-    		throws ServletException, IOException {
+					return;
+				}
 
-        int idConta = Integer.parseInt(request.getParameter("idConta"));
+			} else {
 
-        Date dataFinal = Date.valueOf(request.getParameter("dataFinal"));
+				request.setAttribute("erro", "Status de movimentação inválido.");
 
-        double saldo = transferenciaDAO.calcularSaldoFuturo(idConta, dataFinal);
+				carregarDadosFormulario(request);
 
-        request.setAttribute("saldoFuturo", saldo);
+				request.getRequestDispatcher("/pages/movimentacao_pgs/novamovimentacao.jsp").forward(request, response);
 
-        request.getRequestDispatcher("/previsao.jsp").forward(request, response);
-    }
+				return;
+			}
 
-    private void calcularTotais(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
+			if (transferencia.isRecorrente()) {
 
-        int idConta = Integer.parseInt(request.getParameter("idConta"));
+				int idRecorrencia = cadastrarRecorrencia(request, transferencia.getValorTransferencia());
 
-        double entradas = transferenciaDAO.totalEntradas(idConta);
+				if (idRecorrencia <= 0) {
 
-        double saidas = transferenciaDAO.totalSaidas(idConta);
+					request.setAttribute("erro", "Não foi possível cadastrar a recorrência.");
 
-        request.setAttribute("totalEntradas", entradas);
+					carregarDadosFormulario(request);
 
-        request.setAttribute("totalSaidas", saidas);
+					request.getRequestDispatcher("/pages/movimentacao_pgs/novamovimentacao.jsp").forward(request,
+							response);
 
-        request.getRequestDispatcher("/dashboard.jsp").forward(request, response);
-    }
+					return;
+				}
 
-    private TransferenciaModel criarTransferencia(HttpServletRequest request) {
+				transferencia.setRecorrenciaID(idRecorrencia);
+			}
 
-        TransferenciaModel transferencia = new TransferenciaModel();
+			boolean cadastrada = transferenciaDAO.cadastrar(transferencia);
 
-        int contaFinanceiraID = Integer.parseInt(request.getParameter("contaFinanceiraID"));
+			if (!cadastrada) {
 
-        int categoriaID = Integer.parseInt(request.getParameter("categoriaID"));
+				request.setAttribute("erro", "Não foi possível cadastrar a movimentação.");
 
-        String recorrenciaParametro = request.getParameter("recorrenciaID");
+				carregarDadosFormulario(request);
 
-        String tipoTransferencia = request.getParameter("tipoTransferencia");
+				request.getRequestDispatcher("/pages/movimentacao_pgs/novamovimentacao.jsp").forward(request, response);
 
-        String statusTransferencia = request.getParameter("statusTransferencia");
+				return;
+			}
 
-        double valorTransferencia = Double.parseDouble( request.getParameter("valorTransferencia"));
+			response.sendRedirect(request.getContextPath() + "/TransferenciaController?action=listar");
 
-        Date dataTransferencia = Date.valueOf(request.getParameter("dataTransferencia"));
+		} catch (Exception e) {
 
-        boolean recorrente =
-                Boolean.parseBoolean(request.getParameter("recorrente"));
+			e.printStackTrace();
 
-        String descTransferencia = request.getParameter("descTransferencia");
+			request.setAttribute("erro",
+					"Não foi possível cadastrar a movimentação. " + "Verifique os dados informados.");
 
-        transferencia.setContaFinanceiraID(contaFinanceiraID);
+			carregarDadosFormulario(request);
 
-        transferencia.setCategoriaID(categoriaID);
+			request.getRequestDispatcher("/pages/movimentacao_pgs/novamovimentacao.jsp").forward(request, response);
+		}
+	}
 
-        ///////////////////////
+	private void carregarEdicao(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
 
-        if (recorrenciaParametro != null && !recorrenciaParametro.isEmpty()) {
+		int id = Integer.parseInt(request.getParameter("id"));
 
-            transferencia.setRecorrenciaID(Integer.parseInt(recorrenciaParametro));
+		UsuarioModel usuario = obterUsuario(request);
 
-        } else {
+		if (usuario == null) {
+			return;
+		}
 
-            transferencia.setRecorrenciaID(null);
-        }
+		if (!transferenciaDAO.pertenceAoUsuario(id, usuario.getCPF())) {
 
-        transferencia.setTipoTransferencia(tipoTransferencia);
+			request.setAttribute("erro", "Essa movimentação não pertence ao usuário logado.");
 
-        transferencia.setStatusTransferencia(statusTransferencia);
+			listar(request, response);
 
-        transferencia.setValorTransferencia(valorTransferencia);
+			return;
+		}
 
-        transferencia.setDataTransferencia(dataTransferencia);
+		TransferenciaModel transferencia = transferenciaDAO.buscarPorID(id);
 
-        transferencia.setRecorrente(recorrente);
+		if (transferencia != null) {
 
-        transferencia.setDescTransferencia(descTransferencia);
+			request.setAttribute("transferencia", transferencia);
 
-        return transferencia;
-    }
+			carregarDadosFormulario(request);
+
+			request.getRequestDispatcher("/pages/movimentacao_pgs/editarmovimentacao.jsp").forward(request, response);
+
+		} else {
+
+			response.sendRedirect(request.getContextPath() + "/TransferenciaController?action=listar");
+		}
+	}
+
+	private void editar(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+
+		try {
+
+			int id = Integer.parseInt(request.getParameter("id"));
+
+			TransferenciaModel original = transferenciaDAO.buscarPorID(id);
+
+			if (original == null) {
+
+				request.setAttribute("erro", "Movimentação não encontrada.");
+
+				listar(request, response);
+
+				return;
+			}
+
+			TransferenciaModel transferencia = criarTransferencia(request);
+
+			validarCategoria(request, transferencia);
+
+			LocalDate hoje = LocalDate.now();
+
+			LocalDate dataMovimentacao = transferencia.getDataTransferencia().toLocalDate();
+
+			String status = transferencia.getStatusTransferencia();
+
+			if ("Na Conta".equalsIgnoreCase(status)) {
+
+				if (dataMovimentacao.isAfter(hoje)) {
+
+					throw new IllegalArgumentException(
+							"Movimentações 'Na Conta' " + "devem possuir a data de hoje " + "ou uma data anterior.");
+				}
+
+			} else if ("Previsto".equalsIgnoreCase(status)) {
+
+				if (!dataMovimentacao.isAfter(hoje)) {
+
+					throw new IllegalArgumentException("Movimentações 'Previsto' " + "devem possuir uma data futura.");
+				}
+			}
+
+			if (original.isRecorrente() && original.getRecorrenciaID() != null
+					&& !original.getDataTransferencia().toLocalDate().isAfter(hoje)) {
+
+				recorrenciaDAO.atualizarValor(original.getRecorrenciaID(), transferencia.getValorTransferencia());
+
+				transferencia.setValorTransferencia(original.getValorTransferencia());
+
+				transferencia.setRecorrenciaID(original.getRecorrenciaID());
+
+				transferencia.setRecorrente(true);
+			}
+
+			else if (original.isRecorrente() && original.getRecorrenciaID() != null) {
+
+				recorrenciaDAO.atualizarValor(original.getRecorrenciaID(), transferencia.getValorTransferencia());
+
+				transferencia.setRecorrenciaID(original.getRecorrenciaID());
+
+				transferencia.setRecorrente(true);
+			}
+
+			transferencia.setID_Transferencia(id);
+
+			boolean atualizado = transferenciaDAO.atualizar(transferencia);
+
+			if (atualizado) {
+
+				response.sendRedirect(request.getContextPath() + "/TransferenciaController?action=listar");
+
+			} else {
+
+				request.setAttribute("erro", "Não foi possível atualizar a movimentação.");
+
+				request.setAttribute("transferencia", transferencia);
+
+				carregarDadosFormulario(request);
+
+				request.getRequestDispatcher("/pages/movimentacao_pgs/editarmovimentacao.jsp").forward(request,
+						response);
+			}
+
+		} catch (Exception e) {
+
+			e.printStackTrace();
+
+			request.setAttribute("erro",
+					e.getMessage() != null ? e.getMessage() : "Dados inválidos para a movimentação.");
+
+			carregarDadosFormulario(request);
+
+			request.getRequestDispatcher("/pages/movimentacao_pgs/editarmovimentacao.jsp").forward(request, response);
+		}
+	}
+
+	private void deletar(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
+
+		int id = Integer.parseInt(request.getParameter("id"));
+
+		boolean excluida = transferenciaDAO.excluir(id);
+
+		UsuarioModel usuario = obterUsuario(request);
+
+		if (usuario == null) {
+			return;
+		}
+
+		if (!transferenciaDAO.pertenceAoUsuario(id, usuario.getCPF())) {
+
+			request.setAttribute("erro", "Essa movimentação não pertence ao usuário.");
+
+			listar(request, response);
+
+			return;
+		}
+
+		if (excluida) {
+
+			response.sendRedirect(request.getContextPath() + "/TransferenciaController?action=listar");
+
+		} else {
+
+			request.setAttribute("erro", "A movimentação não foi excluída.");
+
+			listar(request, response);
+		}
+	}
+
+	private void listar(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+
+		UsuarioModel usuario = obterUsuario(request);
+
+		if (usuario == null) {
+			return;
+		}
+
+		ArrayList<TransferenciaModel> lista = transferenciaDAO.listarPorUsuario(usuario.getCPF());
+
+		request.setAttribute("listaTransferencias", lista);
+
+		carregarDadosFormulario(request);
+
+		request.getRequestDispatcher("/pages/movimentacao_pgs/movimentacoes.jsp").forward(request, response);
+	}
+
+	private void listarPorConta(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
+
+		int idConta = Integer.parseInt(request.getParameter("idConta"));
+
+		ArrayList<TransferenciaModel> lista = transferenciaDAO.listarPorConta(idConta);
+
+		request.setAttribute("listaTransferencias", lista);
+
+		request.getRequestDispatcher("/pages/movimentacao_pgs/movimentacoes.jsp").forward(request, response);
+	}
+
+	private void listarPorPeriodo(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
+
+		try {
+
+			UsuarioModel usuario = obterUsuario(request);
+
+			if (usuario == null) {
+				return;
+			}
+
+			String cpfUsuario = usuario.getCPF();
+
+			String idContaParametro = request.getParameter("idConta");
+
+			String dataInicioParametro = request.getParameter("dataInicio");
+
+			String dataFimParametro = request.getParameter("dataFim");
+
+			if (dataInicioParametro == null || dataInicioParametro.isEmpty() || dataFimParametro == null
+					|| dataFimParametro.isEmpty()) {
+
+				request.setAttribute("erroFiltro", "Informe a data inicial e a data final.");
+
+				listar(request, response);
+				return;
+			}
+
+			Date dataInicio = Date.valueOf(dataInicioParametro);
+
+			Date dataFim = Date.valueOf(dataFimParametro);
+
+			ArrayList<TransferenciaModel> lista = new ArrayList<>();
+
+			if (idContaParametro != null && !idContaParametro.isEmpty()) {
+
+				int idConta = Integer.parseInt(idContaParametro);
+
+				ArrayList<ContaFinanceiraModel> contas = contaFinanceiraDAO.listar(cpfUsuario);
+
+				boolean pertence = false;
+
+				for (ContaFinanceiraModel conta : contas) {
+
+					if (conta.getID_ContaFinanceira() == idConta) {
+
+						pertence = true;
+						break;
+					}
+				}
+
+				if (!pertence) {
+
+					request.setAttribute("erroFiltro", "A conta selecionada não pertence ao usuário.");
+
+					listar(request, response);
+					return;
+				}
+
+				lista = transferenciaDAO.listarPorPeriodo(idConta, dataInicio, dataFim);
+
+			}
+
+			else {
+
+				ArrayList<ContaFinanceiraModel> contas = contaFinanceiraDAO.listar(cpfUsuario);
+
+				for (ContaFinanceiraModel conta : contas) {
+
+					ArrayList<TransferenciaModel> listaConta = transferenciaDAO
+							.listarPorPeriodo(conta.getID_ContaFinanceira(), dataInicio, dataFim);
+
+					lista.addAll(listaConta);
+				}
+			}
+
+			request.setAttribute("listaTransferencias", lista);
+
+			carregarDadosFormulario(request);
+
+			request.getRequestDispatcher("/pages/movimentacao_pgs/movimentacoes.jsp").forward(request, response);
+
+		} catch (Exception e) {
+
+			e.printStackTrace();
+
+			request.setAttribute("erroFiltro", "Não foi possível aplicar o filtro.");
+
+			listar(request, response);
+		}
+	}
+
+	private void filtrarMovimentacoes(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
+
+		try {
+
+			UsuarioModel usuario = obterUsuario(request);
+
+			if (usuario == null) {
+				return;
+			}
+
+			String cpfUsuario = usuario.getCPF();
+
+			String contaParametro = request.getParameter("idConta");
+
+			String tipo = request.getParameter("tipo");
+
+			String status = request.getParameter("status");
+
+			String categoriaParametro = request.getParameter("categoriaId");
+
+			String mesInicio = request.getParameter("mesInicio");
+
+			String mesFim = request.getParameter("mesFim");
+
+			Integer idConta = null;
+
+			if (contaParametro != null && !contaParametro.isEmpty()) {
+
+				idConta = Integer.parseInt(contaParametro);
+			}
+
+			Integer categoriaId = null;
+
+			if (categoriaParametro != null && !categoriaParametro.isEmpty()) {
+
+				categoriaId = Integer.parseInt(categoriaParametro);
+			}
+
+			if (mesInicio != null && !mesInicio.isEmpty() && mesFim != null && !mesFim.isEmpty()
+					&& mesFim.compareTo(mesInicio) < 0) {
+
+				request.setAttribute("erroFiltro", "O mês final não pode ser anterior " + "ao mês inicial.");
+
+				carregarDadosFormulario(request);
+
+				listar(request, response);
+
+				return;
+			}
+
+			ArrayList<TransferenciaModel> lista = transferenciaDAO.listarComFiltros(cpfUsuario, idConta, tipo, status,
+					categoriaId, mesInicio, mesFim);
+
+			request.setAttribute("listaTransferencias", lista);
+
+			carregarDadosFormulario(request);
+
+			request.setAttribute("filtroConta", contaParametro);
+
+			request.setAttribute("filtroTipo", tipo);
+
+			request.setAttribute("filtroStatus", status);
+
+			request.setAttribute("filtroCategoria", categoriaParametro);
+
+			request.setAttribute("filtroMesInicio", mesInicio);
+
+			request.setAttribute("filtroMesFim", mesFim);
+
+			request.getRequestDispatcher("/pages/movimentacao_pgs/movimentacoes.jsp").forward(request, response);
+
+		} catch (Exception e) {
+
+			e.printStackTrace();
+
+			request.setAttribute("erroFiltro", "Não foi possível aplicar os filtros.");
+
+			carregarDadosFormulario(request);
+
+			listar(request, response);
+		}
+	}
+
+	private void calcularSaldoAtual(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
+
+		int idConta = Integer.parseInt(request.getParameter("idConta"));
+
+		double saldo = transferenciaDAO.calcularSaldoAtual(idConta);
+
+		request.setAttribute("saldoAtual", saldo);
+
+		request.getRequestDispatcher("/pages/dashboard_pgs/dashboard.jsp").forward(request, response);
+	}
+
+	private void calcularSaldoFuturo(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
+
+		try {
+
+			HttpSession session = request.getSession(false);
+
+			if (session == null || session.getAttribute("usuario") == null) {
+
+				response.sendRedirect(request.getContextPath() + "/pages/usuario_pgs/acesso.jsp");
+
+				return;
+			}
+
+			UsuarioModel usuario = (UsuarioModel) session.getAttribute("usuario");
+
+			String cpfUsuario = usuario.getCPF();
+
+			ArrayList<ContaFinanceiraModel> contas = contaFinanceiraDAO.listar(cpfUsuario);
+
+			request.setAttribute("listaContas", contas);
+
+			String idContaParametro = request.getParameter("idConta");
+
+			String dataParametro = request.getParameter("dataFinal");
+
+			if (dataParametro == null || dataParametro.isEmpty()) {
+
+				request.setAttribute("erro", "Informe uma data para calcular a previsão.");
+
+				request.getRequestDispatcher("/pages/previsao_pgs/previsao.jsp").forward(request, response);
+
+				return;
+			}
+
+			Date dataFinal = Date.valueOf(dataParametro);
+			LocalDate hoje = LocalDate.now();
+
+			LocalDate inicioProximoMes = hoje.plusMonths(1).withDayOfMonth(1);
+
+			LocalDate inicioMesSeguinte = hoje.plusMonths(2).withDayOfMonth(1);
+
+			Date dataProximoMes = Date.valueOf(inicioProximoMes.withDayOfMonth(inicioProximoMes.lengthOfMonth()));
+
+			Date dataMesSeguinte = Date.valueOf(inicioMesSeguinte.withDayOfMonth(inicioMesSeguinte.lengthOfMonth()));
+
+			double saldoAtual = 0.0;
+
+			double entradasPrevistas = 0.0;
+
+			double saidasPrevistas = 0.0;
+
+			double saldoFuturo = 0.0;
+
+			double saldoProximoMes = 0.0;
+
+			double saldoMesSeguinte = 0.0;
+
+			ArrayList<TransferenciaModel> movimentacoes = new ArrayList<>();
+
+			if (idContaParametro == null || idContaParametro.isEmpty()) {
+
+				for (ContaFinanceiraModel conta : contas) {
+
+					int idConta = conta.getID_ContaFinanceira();
+
+					TransferenciaDAO.PrevisaoResultado resultado = transferenciaDAO.calcularPrevisao(idConta,
+							dataFinal);
+
+					TransferenciaDAO.PrevisaoResultado resultadoProximoMes = transferenciaDAO.calcularPrevisao(idConta,
+							dataProximoMes);
+
+					TransferenciaDAO.PrevisaoResultado resultadoMesSeguinte = transferenciaDAO.calcularPrevisao(idConta,
+							dataMesSeguinte);
+
+					saldoAtual += resultado.getSaldoAtual();
+
+					entradasPrevistas += resultado.getEntradasPrevistas();
+
+					saidasPrevistas += resultado.getSaidasPrevistas();
+
+					saldoFuturo += resultado.getSaldoFuturo();
+
+					saldoProximoMes += resultadoProximoMes.getSaldoFuturo();
+
+					saldoMesSeguinte += resultadoMesSeguinte.getSaldoFuturo();
+
+					movimentacoes.addAll(resultado.getMovimentacoes());
+				}
+
+			} else {
+
+				int idConta = Integer.parseInt(idContaParametro);
+
+				boolean contaPertence = false;
+
+				for (ContaFinanceiraModel conta : contas) {
+
+					if (conta.getID_ContaFinanceira() == idConta) {
+
+						contaPertence = true;
+
+						break;
+					}
+				}
+
+				if (!contaPertence) {
+
+					request.setAttribute("erro", "A conta selecionada não pertence ao usuário.");
+
+					request.getRequestDispatcher("/pages/previsao_pgs/previsao.jsp").forward(request, response);
+
+					return;
+				}
+
+				TransferenciaDAO.PrevisaoResultado resultado = transferenciaDAO.calcularPrevisao(idConta, dataFinal);
+
+				TransferenciaDAO.PrevisaoResultado resultadoProximoMes = transferenciaDAO.calcularPrevisao(idConta,
+						dataProximoMes);
+
+				TransferenciaDAO.PrevisaoResultado resultadoMesSeguinte = transferenciaDAO.calcularPrevisao(idConta,
+						dataMesSeguinte);
+
+				saldoAtual = resultado.getSaldoAtual();
+
+				entradasPrevistas = resultado.getEntradasPrevistas();
+
+				saidasPrevistas = resultado.getSaidasPrevistas();
+
+				saldoFuturo = resultado.getSaldoFuturo();
+
+				saldoProximoMes = resultadoProximoMes.getSaldoFuturo();
+
+				saldoMesSeguinte = resultadoMesSeguinte.getSaldoFuturo();
+
+				movimentacoes.addAll(resultado.getMovimentacoes());
+			}
+
+			request.setAttribute("saldoAtual", saldoAtual);
+
+			request.setAttribute("entradasPrevistas", entradasPrevistas);
+
+			request.setAttribute("saidasPrevistas", saidasPrevistas);
+
+			request.setAttribute("saldoFuturo", saldoFuturo);
+
+			request.setAttribute("saldoProximoMes", saldoProximoMes);
+
+			request.setAttribute("saldoMesSeguinte", saldoMesSeguinte);
+
+			request.setAttribute("movimentacoesPrevisao", movimentacoes);
+
+			request.setAttribute("idContaSelecionada",
+					idContaParametro != null && !idContaParametro.isEmpty() ? Integer.parseInt(idContaParametro) : 0);
+
+			request.setAttribute("dataSelecionada", dataFinal);
+
+			request.setAttribute("saldoAtual", saldoAtual);
+
+			request.setAttribute("entradasPrevistas", entradasPrevistas);
+
+			request.setAttribute("saidasPrevistas", saidasPrevistas);
+
+			request.setAttribute("saldoFuturo", saldoFuturo);
+
+			request.setAttribute("movimentacoesPrevisao", movimentacoes);
+
+			request.setAttribute("idContaSelecionada",
+					idContaParametro != null && !idContaParametro.isEmpty() ? Integer.parseInt(idContaParametro) : 0);
+
+			request.setAttribute("dataSelecionada", dataFinal);
+
+			request.getRequestDispatcher("/pages/previsao_pgs/previsao.jsp").forward(request, response);
+
+		} catch (Exception e) {
+
+			e.printStackTrace();
+
+			request.setAttribute("erro", "Não foi possível calcular a previsão.");
+
+			carregarDadosFormulario(request);
+
+			request.getRequestDispatcher("/pages/previsao_pgs/previsao.jsp").forward(request, response);
+		}
+	}
+
+	private void calcularTotais(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
+
+		int idConta = Integer.parseInt(request.getParameter("idConta"));
+
+		double entradas = transferenciaDAO.totalEntradas(idConta);
+
+		double saidas = transferenciaDAO.totalSaidas(idConta);
+
+		request.setAttribute("totalEntradas", entradas);
+
+		request.setAttribute("totalSaidas", saidas);
+
+		request.getRequestDispatcher("/pages/dashboard_pgs/dashboard.jsp").forward(request, response);
+	}
+
+	private TransferenciaModel criarTransferencia(HttpServletRequest request) {
+
+		TransferenciaModel transferencia = new TransferenciaModel();
+
+		int contaFinanceiraID = Integer.parseInt(request.getParameter("contaFinanceiraID"));
+
+		int categoriaID = Integer.parseInt(request.getParameter("categoriaID"));
+
+		String recorrenciaParametro = request.getParameter("recorrenciaID");
+
+		String tipoTransferencia = request.getParameter("tipoTransferencia");
+
+		String statusTransferencia = request.getParameter("statusTransferencia");
+
+		double valorTransferencia = Double.parseDouble(request.getParameter("valorTransferencia"));
+
+		Date dataTransferencia = Date.valueOf(request.getParameter("dataTransferencia"));
+
+		boolean recorrente = Boolean.parseBoolean(request.getParameter("recorrente"));
+
+		String descTransferencia = request.getParameter("descTransferencia");
+
+		transferencia.setContaFinanceiraID(contaFinanceiraID);
+
+		transferencia.setCategoriaID(categoriaID);
+
+		if (recorrenciaParametro != null && !recorrenciaParametro.isEmpty()) {
+
+			transferencia.setRecorrenciaID(Integer.parseInt(recorrenciaParametro));
+
+		} else {
+
+			transferencia.setRecorrenciaID(null);
+		}
+
+		transferencia.setTipoTransferencia(tipoTransferencia);
+
+		transferencia.setStatusTransferencia(statusTransferencia);
+
+		transferencia.setValorTransferencia(valorTransferencia);
+
+		transferencia.setDataTransferencia(dataTransferencia);
+
+		transferencia.setRecorrente(recorrente);
+
+		transferencia.setDescTransferencia(descTransferencia);
+
+		return transferencia;
+	}
+
+	private void abrirPrevisao(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
+
+		HttpSession session = request.getSession(false);
+
+		if (session == null || session.getAttribute("usuario") == null) {
+
+			response.sendRedirect(request.getContextPath() + "/pages/usuario_pgs/acesso.jsp");
+
+			return;
+		}
+
+		UsuarioModel usuario = (UsuarioModel) session.getAttribute("usuario");
+
+		String cpfUsuario = usuario.getCPF();
+
+		ArrayList<ContaFinanceiraModel> contas = contaFinanceiraDAO.listar(cpfUsuario);
+
+		request.setAttribute("listaContas", contas);
+
+		request.getRequestDispatcher("/pages/previsao_pgs/previsao.jsp").forward(request, response);
+	}
+
+	private int cadastrarRecorrencia(HttpServletRequest request, double valorInicial) {
+
+		String frequencia = request.getParameter("frequencia");
+
+		String dataInicio = request.getParameter("dataTransferencia");
+
+		String tipoRecorrencia = request.getParameter("tipoRecorrencia");
+
+		String dataFim = request.getParameter("dataFim");
+
+		String repeticoesParametro = request.getParameter("repeticoes");
+
+		if (frequencia == null || frequencia.trim().isEmpty()) {
+
+			throw new IllegalArgumentException("Informe a frequência da recorrência.");
+		}
+
+		if (tipoRecorrencia == null || tipoRecorrencia.trim().isEmpty()) {
+
+			throw new IllegalArgumentException("Informe o tipo de recorrência.");
+		}
+
+		int repeticoes = 0;
+
+		if ("fixo".equalsIgnoreCase(tipoRecorrencia)) {
+
+			dataFim = null;
+
+			repeticoes = 0;
+		}
+
+		else if ("dataFim".equalsIgnoreCase(tipoRecorrencia)) {
+
+			if (dataFim == null || dataFim.trim().isEmpty()) {
+
+				throw new IllegalArgumentException("Informe a data de fim da recorrência.");
+			}
+
+			repeticoes = 0;
+		}
+
+		else if ("repeticoes".equalsIgnoreCase(tipoRecorrencia)) {
+
+			dataFim = null;
+
+			if (repeticoesParametro == null || repeticoesParametro.trim().isEmpty()) {
+
+				throw new IllegalArgumentException("Informe o número de repetições.");
+			}
+
+			repeticoes = Integer.parseInt(repeticoesParametro);
+
+			if (repeticoes < 1) {
+
+				throw new IllegalArgumentException("O número de repetições deve ser maior que zero.");
+			}
+		}
+
+		else {
+
+			throw new IllegalArgumentException("Tipo de recorrência inválido.");
+		}
+
+		RecorrenciaModel recorrencia = new RecorrenciaModel(frequencia, dataInicio, dataFim, repeticoes, valorInicial);
+
+		return recorrenciaDAO.cadastrar(recorrencia);
+	}
+
+	private void validarConta(HttpServletRequest request, TransferenciaModel transferencia) {
+
+		UsuarioModel usuario = obterUsuario(request);
+
+		if (usuario == null) {
+
+			throw new IllegalArgumentException("Usuário não autenticado.");
+		}
+
+		ContaFinanceiraModel conta = contaFinanceiraDAO.buscarPorID(transferencia.getContaFinanceiraID());
+
+		if (conta == null) {
+
+			throw new IllegalArgumentException("A conta selecionada não existe.");
+		}
+
+		if (!usuario.getCPF().equals(conta.getUsuarioCPF())) {
+
+			throw new IllegalArgumentException("A conta selecionada não pertence ao usuário.");
+		}
+	}
+
+	private void validarCategoria(HttpServletRequest request, TransferenciaModel transferencia) {
+
+		CategoriaModel categoria = categoriaDAO.buscarID(transferencia.getCategoriaID());
+
+		if (categoria == null) {
+
+			throw new IllegalArgumentException("A categoria selecionada não existe.");
+		}
+
+		UsuarioModel usuario = obterUsuario(request);
+
+		if (usuario == null) {
+
+			throw new IllegalArgumentException("Usuário não autenticado.");
+		}
+
+		if (!usuario.getCPF().equals(categoria.getUsuarioCPF())) {
+
+			throw new IllegalArgumentException("A categoria selecionada não pertence ao usuário.");
+		}
+
+		String tipoMovimentacao = normalizarTipo(transferencia.getTipoTransferencia());
+
+		String tipoCategoria = normalizarTipo(categoria.getTipoCategoria());
+
+		if ("entrada".equals(tipoMovimentacao) && !"entrada".equals(tipoCategoria)) {
+
+			throw new IllegalArgumentException(
+					"Uma movimentação de Entrada deve utilizar " + "uma categoria de Entrada.");
+		}
+
+		if ("saida".equals(tipoMovimentacao) && !"saida".equals(tipoCategoria)) {
+
+			throw new IllegalArgumentException("Uma movimentação de Saída deve utilizar " + "uma categoria de Saída.");
+		}
+	}
+
+	private String normalizarTipo(String texto) {
+
+		if (texto == null) {
+			return "";
+		}
+
+		return java.text.Normalizer.normalize(texto, java.text.Normalizer.Form.NFD)
+				.replaceAll("\\p{InCombiningDiacriticalMarks}+", "").trim().toLowerCase();
+	}
+
+	private void gerarRelatorioExcel(HttpServletRequest request, HttpServletResponse response) throws IOException {
+
+		try {
+
+			UsuarioModel usuario = obterUsuario(request);
+
+			if (usuario == null) {
+
+				response.sendRedirect(request.getContextPath() + "/pages/usuario_pgs/acesso.jsp");
+
+				return;
+			}
+
+			String cpfUsuario = usuario.getCPF();
+
+			/*
+			 * ===================================================== FILTROS DA PÁGINA
+			 * =====================================================
+			 */
+
+			String contaParametro = request.getParameter("idConta");
+
+			String tipo = request.getParameter("tipo");
+
+			String status = request.getParameter("status");
+
+			String categoriaParametro = request.getParameter("categoriaId");
+
+			String mesInicio = request.getParameter("mesInicio");
+
+			String mesFim = request.getParameter("mesFim");
+
+			Integer idConta = null;
+
+			if (contaParametro != null && !contaParametro.isEmpty()) {
+
+				idConta = Integer.parseInt(contaParametro);
+			}
+
+			Integer categoriaId = null;
+
+			if (categoriaParametro != null && !categoriaParametro.isEmpty()) {
+
+				categoriaId = Integer.parseInt(categoriaParametro);
+			}
+
+			/*
+			 * Impede intervalo inválido.
+			 */
+
+			if (mesInicio != null && !mesInicio.isEmpty() && mesFim != null && !mesFim.isEmpty()
+					&& mesFim.compareTo(mesInicio) < 0) {
+
+				response.sendError(HttpServletResponse.SC_BAD_REQUEST,
+						"O mês final não pode ser anterior ao mês inicial.");
+
+				return;
+			}
+
+			/*
+			 * ===================================================== BUSCA AS MOVIMENTAÇÕES
+			 * FILTRADAS =====================================================
+			 */
+
+			ArrayList<TransferenciaModel> lista = transferenciaDAO.listarComFiltros(cpfUsuario, idConta, tipo, status,
+					categoriaId, mesInicio, mesFim);
+
+			/*
+			 * ===================================================== CONTAS E CATEGORIAS
+			 * =====================================================
+			 */
+
+			ArrayList<ContaFinanceiraModel> contas = contaFinanceiraDAO.listar(cpfUsuario);
+
+			ArrayList<CategoriaModel> categorias = categoriaDAO.listarPorUsuario(cpfUsuario);
+
+			Map<Integer, String> nomesContas = new HashMap<>();
+
+			for (ContaFinanceiraModel conta : contas) {
+
+				nomesContas.put(conta.getID_ContaFinanceira(), conta.getNomeConta());
+			}
+
+			Map<Integer, String> nomesCategorias = new HashMap<>();
+
+			for (CategoriaModel categoria : categorias) {
+
+				nomesCategorias.put(categoria.getID_Categoria(), categoria.getNomeCategoria());
+			}
+
+			/*
+			 * ===================================================== CRIA O ARQUIVO
+			 * =====================================================
+			 */
+
+			try (Workbook workbook = new XSSFWorkbook()) {
+
+				Sheet sheet = workbook.createSheet("Movimentações");
+
+				/*
+				 * ESTILO DO CABEÇALHO
+				 */
+
+				Font fonteCabecalho = workbook.createFont();
+
+				fonteCabecalho.setBold(true);
+
+				CellStyle estiloCabecalho = workbook.createCellStyle();
+
+				estiloCabecalho.setFont(fonteCabecalho);
+
+				estiloCabecalho.setAlignment(HorizontalAlignment.CENTER);
+
+				estiloCabecalho.setBorderBottom(BorderStyle.THIN);
+
+				/*
+				 * ESTILO DOS VALORES
+				 */
+
+				CellStyle estiloValor = workbook.createCellStyle();
+
+				DataFormat formato = workbook.createDataFormat();
+
+				estiloValor.setDataFormat(formato.getFormat("\"R$\" #,##0.00"));
+
+				/*
+				 * ================================================= TÍTULO
+				 * =================================================
+				 */
+
+				Row titulo = sheet.createRow(0);
+
+				titulo.createCell(0).setCellValue("RELATÓRIO DE MOVIMENTAÇÕES - SALDO+");
+
+				/*
+				 * ================================================= FILTROS UTILIZADOS
+				 * =================================================
+				 */
+
+				Row periodoInicial = sheet.createRow(1);
+
+				periodoInicial.createCell(0).setCellValue("Mês inicial");
+
+				periodoInicial.createCell(1)
+						.setCellValue(mesInicio == null || mesInicio.isEmpty() ? "Todos" : mesInicio);
+
+				Row periodoFinal = sheet.createRow(2);
+
+				periodoFinal.createCell(0).setCellValue("Mês final");
+
+				periodoFinal.createCell(1).setCellValue(mesFim == null || mesFim.isEmpty() ? "Todos" : mesFim);
+
+				/*
+				 * ================================================= CABEÇALHO DA TABELA
+				 * =================================================
+				 */
+
+				Row cabecalho = sheet.createRow(4);
+
+				String[] colunas = { "Data", "Descrição", "Tipo", "Conta", "Categoria", "Status", "Recorrente",
+						"Valor" };
+
+				for (int i = 0; i < colunas.length; i++) {
+
+					Cell cell = cabecalho.createCell(i);
+
+					cell.setCellValue(colunas[i]);
+
+					cell.setCellStyle(estiloCabecalho);
+				}
+
+				/*
+				 * ================================================= DADOS
+				 * =================================================
+				 */
+
+				int linha = 5;
+
+				double totalEntradas = 0.0;
+				double totalSaidas = 0.0;
+
+				for (TransferenciaModel transferencia : lista) {
+
+					Row row = sheet.createRow(linha++);
+
+					row.createCell(0)
+							.setCellValue(transferencia.getDataTransferencia() != null
+									? transferencia.getDataTransferencia().toString()
+									: "");
+
+					row.createCell(1)
+							.setCellValue(transferencia.getDescTransferencia() != null
+									&& !transferencia.getDescTransferencia().isEmpty()
+											? transferencia.getDescTransferencia()
+											: "Sem descrição");
+
+					String tipoMovimentacao = transferencia.getTipoTransferencia();
+
+					row.createCell(2).setCellValue("Entrada".equalsIgnoreCase(tipoMovimentacao) ? "Entrada" : "Saída");
+
+					row.createCell(3).setCellValue(nomesContas.getOrDefault(transferencia.getContaFinanceiraID(), "-"));
+
+					row.createCell(4).setCellValue(nomesCategorias.getOrDefault(transferencia.getCategoriaID(), "-"));
+
+					row.createCell(5).setCellValue(transferencia.getStatusTransferencia());
+
+					row.createCell(6).setCellValue(transferencia.isRecorrente() ? "Sim" : "Não");
+
+					Cell valor = row.createCell(7);
+
+					valor.setCellValue(transferencia.getValorTransferencia());
+
+					valor.setCellStyle(estiloValor);
+
+					/*
+					 * TOTAIS
+					 */
+
+					if ("Entrada".equalsIgnoreCase(tipoMovimentacao)) {
+
+						totalEntradas += transferencia.getValorTransferencia();
+
+					} else {
+
+						totalSaidas += transferencia.getValorTransferencia();
+					}
+				}
+
+				/*
+				 * ================================================= RESUMO
+				 * =================================================
+				 */
+
+				int linhaResumo = linha + 1;
+
+				Row entradaRow = sheet.createRow(linhaResumo);
+
+				entradaRow.createCell(0).setCellValue("Total de Entradas");
+
+				Cell entradaValor = entradaRow.createCell(1);
+
+				entradaValor.setCellValue(totalEntradas);
+
+				entradaValor.setCellStyle(estiloValor);
+
+				Row saidaRow = sheet.createRow(linhaResumo + 1);
+
+				saidaRow.createCell(0).setCellValue("Total de Saídas");
+
+				Cell saidaValor = saidaRow.createCell(1);
+
+				saidaValor.setCellValue(totalSaidas);
+
+				saidaValor.setCellStyle(estiloValor);
+
+				Row saldoRow = sheet.createRow(linhaResumo + 2);
+
+				saldoRow.createCell(0).setCellValue("Saldo Líquido");
+
+				Cell saldoValor = saldoRow.createCell(1);
+
+				saldoValor.setCellValue(totalEntradas - totalSaidas);
+
+				saldoValor.setCellStyle(estiloValor);
+
+				/*
+				 * ================================================= AJUSTA LARGURA
+				 * =================================================
+				 */
+
+				for (int i = 0; i < colunas.length; i++) {
+
+					sheet.autoSizeColumn(i);
+				}
+
+				/*
+				 * ================================================= DOWNLOAD
+				 * =================================================
+				 */
+
+				response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+
+				response.setHeader("Content-Disposition", "attachment; filename=\"relatorio_movimentacoes.xlsx\"");
+
+				try (OutputStream out = response.getOutputStream()) {
+
+					workbook.write(out);
+
+					out.flush();
+				}
+			}
+
+		} catch (Exception e) {
+
+			e.printStackTrace();
+
+			if (!response.isCommitted()) {
+
+				response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Não foi possível gerar o relatório.");
+			}
+		}
+	}
+
 }

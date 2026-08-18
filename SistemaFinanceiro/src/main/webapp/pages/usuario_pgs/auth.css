@@ -1,0 +1,504 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  background: #f4f7fb;
+  color: #1f2937;
+}
+
+
+/* =========================================================
+   CONTAINER PRINCIPAL
+========================================================= */
+
+.auth-container {
+  display: flex;
+  min-height: 100vh;
+}
+
+
+/* =========================================================
+   LADO ESQUERDO
+========================================================= */
+
+.auth-info {
+  width: 45%;
+  background: #111827;
+  color: white;
+  padding: 50px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.logo h1 {
+  font-size: 38px;
+  margin-bottom: 8px;
+}
+
+.logo span {
+  color: #22c55e;
+}
+
+.logo p {
+  color: #9ca3af;
+  font-size: 15px;
+}
+
+.info-content h2 {
+  font-size: 36px;
+  line-height: 1.2;
+  margin-bottom: 20px;
+}
+
+.info-content p {
+  color: #d1d5db;
+  font-size: 17px;
+  line-height: 1.6;
+  max-width: 420px;
+}
+
+
+/* =========================================================
+   LADO DIREITO
+========================================================= */
+
+.auth-box {
+  width: 55%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 40px;
+}
+
+
+/* =========================================================
+   CARD DO LOGIN
+========================================================= */
+
+.form-card {
+  width: 100%;
+  max-width: 430px;
+
+  background: white;
+
+  padding: 35px;
+
+  border-radius: 20px;
+
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.form-card h2 {
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  color: #6b7280;
+  margin-bottom: 28px;
+}
+
+
+/* =========================================================
+   FORMULÁRIOS
+========================================================= */
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+
+  margin-bottom: 18px;
+}
+
+.input-group label {
+  font-weight: bold;
+
+  margin-bottom: 8px;
+
+  font-size: 14px;
+}
+
+.input-group input {
+  padding: 13px 14px;
+
+  border: 1px solid #d1d5db;
+
+  border-radius: 10px;
+
+  font-size: 15px;
+
+  outline: none;
+
+  transition: 0.3s;
+}
+
+.input-group input:focus {
+  border-color: #22c55e;
+
+  box-shadow:
+    0 0 0 3px
+    rgba(34, 197, 94, 0.15);
+}
+
+
+/* =========================================================
+   OPÇÕES
+========================================================= */
+
+.form-options {
+  display: flex;
+
+  justify-content: space-between;
+  align-items: center;
+
+  margin-bottom: 22px;
+
+  font-size: 14px;
+}
+
+.form-options label {
+  display: flex;
+
+  align-items: center;
+
+  gap: 6px;
+
+  color: #374151;
+}
+
+.form-options a,
+.redirect a {
+  color: #22c55e;
+
+  text-decoration: none;
+
+  font-weight: bold;
+}
+
+.form-options a:hover,
+.redirect a:hover {
+  text-decoration: underline;
+}
+
+
+/* =========================================================
+   BOTÃO PRINCIPAL
+========================================================= */
+
+.btn-primary {
+  width: 100%;
+
+  background: #22c55e;
+
+  color: white;
+
+  border: none;
+
+  padding: 14px;
+
+  border-radius: 10px;
+
+  cursor: pointer;
+
+  font-weight: bold;
+
+  font-size: 16px;
+
+  transition: 0.3s;
+}
+
+.btn-primary:hover {
+  background: #16a34a;
+}
+
+
+/* =========================================================
+   REDIRECIONAMENTO
+========================================================= */
+
+.redirect {
+  text-align: center;
+
+  margin-top: 22px;
+
+  color: #6b7280;
+
+  font-size: 15px;
+}
+
+
+/* =========================================================
+   MODAL
+========================================================= */
+
+.modal-overlay {
+
+  position: fixed;
+
+  inset: 0;
+
+  background: rgba(0, 0, 0, 0.45);
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  z-index: 9999;
+}
+
+
+/* =========================================================
+   CAIXA DO MODAL
+========================================================= */
+
+.modal-box {
+
+  width: 320px;
+
+  background: white;
+
+  border-radius: 16px;
+
+  padding: 30px 25px;
+
+  text-align: center;
+
+  box-shadow:
+    0 15px 40px
+    rgba(0, 0, 0, 0.20);
+
+  animation: aparecer 0.2s ease-out;
+}
+
+
+/* =========================================================
+   ANIMAÇÃO
+========================================================= */
+
+@keyframes aparecer {
+
+  from {
+
+    opacity: 0;
+
+    transform: scale(0.90);
+
+  }
+
+  to {
+
+    opacity: 1;
+
+    transform: scale(1);
+
+  }
+
+}
+
+
+/* =========================================================
+   ÍCONE DO MODAL
+========================================================= */
+
+.modal-icon {
+
+  width: 52px;
+  height: 52px;
+
+  margin: 0 auto 16px;
+
+  border-radius: 50%;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  font-size: 25px;
+
+  font-weight: bold;
+}
+
+
+/* SUCESSO */
+
+.modal-icon.success {
+
+  background: #dcfce7;
+
+  color: #16a34a;
+}
+
+
+/* ERRO */
+
+.modal-icon.error {
+
+  background: #fee2e2;
+
+  color: #dc2626;
+}
+
+
+/* =========================================================
+   TÍTULO
+========================================================= */
+
+.modal-box h2 {
+
+  margin-bottom: 10px;
+
+  font-size: 21px;
+
+  color: #111827;
+}
+
+
+/* =========================================================
+   TEXTO
+========================================================= */
+
+.modal-box p {
+
+  margin-bottom: 22px;
+
+  color: #6b7280;
+
+  font-size: 14px;
+
+  line-height: 1.5;
+}
+
+
+/* =========================================================
+   BOTÃO DO MODAL
+========================================================= */
+
+.modal-button {
+
+  width: 100%;
+
+  padding: 11px;
+
+  border: none;
+
+  border-radius: 9px;
+
+  background: #22c55e;
+
+  color: white;
+
+  font-size: 14px;
+
+  font-weight: bold;
+
+  cursor: pointer;
+
+  transition: 0.2s;
+}
+
+.modal-button:hover {
+
+  background: #16a34a;
+}
+
+
+/* BOTÃO DE ERRO */
+
+.modal-button.error-button {
+
+  background: #dc2626;
+}
+
+.modal-button.error-button:hover {
+
+  background: #b91c1c;
+}
+
+
+/* =========================================================
+   RESPONSIVIDADE
+========================================================= */
+
+@media (max-width: 850px) {
+
+  .auth-container {
+
+    flex-direction: column;
+
+  }
+
+  .auth-info {
+
+    width: 100%;
+
+    padding: 35px;
+
+    gap: 50px;
+
+  }
+
+  .auth-box {
+
+    width: 100%;
+
+    padding: 30px 20px;
+
+  }
+
+  .info-content h2 {
+
+    font-size: 28px;
+
+  }
+
+}
+
+
+/* =========================================================
+   CELULAR
+========================================================= */
+
+@media (max-width: 480px) {
+
+  .auth-info {
+
+    padding: 28px 22px;
+
+  }
+
+  .form-card {
+
+    padding: 25px;
+
+  }
+
+  .form-options {
+
+    flex-direction: column;
+
+    align-items: flex-start;
+
+    gap: 12px;
+
+  }
+
+  .modal-box {
+
+    width: calc(100% - 40px);
+
+    max-width: 320px;
+
+  }
+
+}

@@ -1,15 +1,15 @@
 package br.com.SaldoPlus.Controller;
 
 import java.io.IOException;
-import java.util.List;
-
+import java.util.ArrayList;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-
+import jakarta.servlet.http.HttpSession;
+import br.com.SaldoPlus.Model.UsuarioModel;
 
 import br.com.SaldoPlus.DAO.CategoriaDAO;
 import br.com.SaldoPlus.Model.CategoriaModel;
@@ -17,207 +17,325 @@ import br.com.SaldoPlus.Model.CategoriaModel;
 @WebServlet("/CategoriaController")
 public class CategoriaController extends HttpServlet {
 
-    private static final long serialVersionUID = 1L;
+	private static final long serialVersionUID = 1L;
 
-    private CategoriaDAO categoriaDAO;
+	private CategoriaDAO categoriaDAO;
 
-    @Override
-    public void init() throws ServletException {
-        categoriaDAO = new CategoriaDAO();
-    }
+	@Override
+	public void init() throws ServletException {
+		categoriaDAO = new CategoriaDAO();
+	}
 
-    @Override
-    protected void doGet(HttpServletRequest request,
-                         HttpServletResponse response)
-            throws ServletException, IOException {
+	@Override
+	protected void doGet(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
 
-        String action = request.getParameter("action");
+		String action = request.getParameter("action");
 
-        try {
+		try {
 
-            if (action == null || action.equals("listar")) {
+			if (action == null || action.equals("listar")) {
 
-                listarCategorias(request, response);
+				listar(request, response);
 
-            } else if (action.equals("editar")) {
+			} else if (action.equals("editar")) {
 
-                editarFormulario(request, response);
+				carregarEdicao(request, response);
 
-            } else {
+			} else if (action.equals("porUsuario")) {
 
-                response.sendRedirect("dashboard.jsp");
-            }
+				listarPorUsuario(request, response);
 
-        } catch (Exception e) {
+			} else if (action.equals("porTipo")) {
 
-            throw new ServletException(e);
-        }
-    }
+				listarPorTipo(request, response);
 
-    @Override
-    protected void doPost(HttpServletRequest request,
-                          HttpServletResponse response)
-            throws ServletException, IOException {
+			} else {
 
-        String action = request.getParameter("action");
+				response.sendRedirect("/pages/dashboard_pgs/dashboard.jsp");
+			}
 
-        try {
+		} catch (Exception e) {
 
-            switch (action) {
+			throw new ServletException(e);
+		}
+	}
 
-                case "adicionar":
-                    adicionarCategoria(request, response);
-                    break;
+	@Override
+	protected void doPost(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
 
-                case "editar":
-                    editarCategoria(request, response);
-                    break;
+		String action = request.getParameter("action");
 
-                case "deletar":
-                    deletarCategoria(request, response);
-                    break;
+		try {
 
-                default:
-                    listarCategorias(request, response);
-                    break;
-            }
+			switch (action) {
 
-        } catch (Exception e) {
+			case "adicionar":
+				adicionar(request, response);
+				break;
 
-            throw new ServletException(e);
-        }
-    }
+			case "editar":
+				editar(request, response);
+				break;
 
-    private void adicionarCategoria(HttpServletRequest request,
-                                    HttpServletResponse response)
-            throws ServletException, IOException {
+			case "deletar":
+				deletar(request, response);
+				break;
 
-        String nome = request.getParameter("nome");
-        String tipo = request.getParameter("tipo");
-        String descricao = request.getParameter("descricao");
+			default:
+				listar(request, response);
+				break;
+			}
 
-        CategoriaModel categoria = new CategoriaModel();
+		} catch (Exception e) {
 
-        categoria.setNomeCategoria(nome);
-        categoria.setTipoCategoria(tipo);
-        categoria.setDescCategoria(descricao);
+			throw new ServletException(e);
+		}
+	}
 
-        boolean cadastrado = categoriaDAO.cadastrar(categoria);
+	private void adicionar(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
 
-        if (cadastrado) {
+		try {
 
-            response.sendRedirect(
-                    "CategoriaController?action=listar");
+			HttpSession session = request.getSession(false);
 
-        } else {
+			if (session == null) {
+				throw new ServletException("Sessão não encontrada.");
+			}
 
-            request.setAttribute(
-                    "erro",
-                    "Não foi possível cadastrar a categoria.");
+			UsuarioModel usuario = (UsuarioModel) session.getAttribute("usuario");
 
-            request.getRequestDispatcher("/categorias.jsp")
-                   .forward(request, response);
-        }
-    }
+			if (usuario == null) {
+				throw new ServletException("Usuário não autenticado.");
+			}
 
-    private void editarFormulario(HttpServletRequest request,
-                                  HttpServletResponse response)
-            throws ServletException, IOException {
+			CategoriaModel categoria = criarCategoria(request);
 
-        String id = request.getParameter("id");
+			categoria.setUsuarioCPF(usuario.getCPF());
 
-        CategoriaModel categoria =
-                categoriaDAO.buscarID(Integer.parseInt(id));
+			boolean cadastrada = categoriaDAO.cadastrar(categoria);
 
-        if (categoria != null) {
+			if (cadastrada) {
 
-            request.setAttribute("categoria", categoria);
+				response.sendRedirect(request.getContextPath() + "/CategoriaController?action=listar");
 
-            request.getRequestDispatcher("/editarCategoria.jsp")
-                   .forward(request, response);
+			} else {
 
-        } else {
+				request.setAttribute("erro", "Não foi possível cadastrar a categoria.");
 
-            response.sendRedirect(
-                    "CategoriaController?action=listar");
-        }
-    }
+				listar(request, response);
+			}
 
-    private void editarCategoria(HttpServletRequest request,
-                                 HttpServletResponse response)
-            throws ServletException, IOException {
+		} catch (Exception e) {
 
-        int id = Integer.parseInt(
-                request.getParameter("id"));
+			e.printStackTrace();
 
-        String nome = request.getParameter("nome");
-        String tipo = request.getParameter("tipo");
-        String descricao = request.getParameter("descricao");
+			request.setAttribute("erro", "Erro ao cadastrar categoria: " + e.getMessage());
 
-        CategoriaModel categoria = new CategoriaModel();
+			listar(request, response);
+		}
+	}
 
-        categoria.setID_Categoria(id);
-        categoria.setNomeCategoria(nome);
-        categoria.setTipoCategoria(tipo);
-        categoria.setDescCategoria(descricao);
+	private void carregarEdicao(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
 
-        boolean atualizado =
-                categoriaDAO.atualizar(categoria);
+		int id = Integer.parseInt(request.getParameter("id"));
 
-        if (atualizado) {
+		CategoriaModel categoria = categoriaDAO.buscarID(id);
 
-            response.sendRedirect(
-                    "CategoriaController?action=listar");
+		if (categoria != null) {
 
-        } else {
+			request.setAttribute("categoria", categoria);
 
-            request.setAttribute(
-                    "erro",
-                    "Não foi possível atualizar a categoria.");
+			request.getRequestDispatcher("/pages/categoria_pgs/editarcategorias.jsp").forward(request, response);
 
-            request.setAttribute("categoria", categoria);
+		} else {
 
-            request.getRequestDispatcher("/editarCategoria.jsp")
-                   .forward(request, response);
-        }
-    }
+			response.sendRedirect("CategoriaController?action=listar");
+		}
+	}
 
-    private void deletarCategoria(HttpServletRequest request,
-                                  HttpServletResponse response)
-            throws ServletException, IOException {
+	private void editar(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 
-        int id = Integer.parseInt(
-                request.getParameter("id"));
+		try {
 
-        boolean excluido =
-                categoriaDAO.excluir(id);
+			int id = Integer.parseInt(request.getParameter("id"));
 
-        if (excluido) {
+			CategoriaModel categoria = criarCategoria(request);
 
-            response.sendRedirect(
-                    "CategoriaController?action=listar");
+			categoria.setID_Categoria(id);
 
-        } else {
+			boolean atualizado = categoriaDAO.atualizar(categoria);
 
-            request.setAttribute(
-                    "erro",
-                    "Não foi possível excluir a categoria.");
+			if (atualizado) {
 
-            listarCategorias(request, response);
-        }
-    }
+				response.sendRedirect("CategoriaController?action=listar");
 
-    private void listarCategorias(HttpServletRequest request,
-                                  HttpServletResponse response)
-            throws ServletException, IOException {
+			} else {
 
-        List<CategoriaModel> listaCategorias = categoriaDAO.listar();
+				request.setAttribute("erro", "Não foi possível atualizar a categoria.");
 
-        request.setAttribute(
-                "listaCategorias",
-                listaCategorias);
+				request.setAttribute("categoria", categoria);
 
-        request.getRequestDispatcher("/categorias.jsp")
-               .forward(request, response);
-    }
+				request.getRequestDispatcher("/pages/categoria_pgs/editarcategorias.jsp").forward(request, response);
+			}
+
+		} catch (Exception e) {
+
+			request.setAttribute("erro", "Dados inválidos para a categoria.");
+
+			request.getRequestDispatcher("/pages/categoria_pgs/editarcategorias.jsp").forward(request, response);
+		}
+	}
+
+	private void deletar(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
+
+		try {
+
+			int id = Integer.parseInt(request.getParameter("id"));
+
+			UsuarioModel usuario = obterUsuario(request);
+
+			if (usuario == null) {
+				return;
+			}
+
+			CategoriaModel categoria = categoriaDAO.buscarID(id);
+
+			if (categoria == null) {
+
+				request.getSession().setAttribute("erroCategoria", "A categoria não foi encontrada.");
+
+				listar(request, response);
+
+				return;
+			}
+
+			if (!usuario.getCPF().equals(categoria.getUsuarioCPF())) {
+
+				request.getSession().setAttribute("erroCategoria",
+						"A categoria selecionada não pertence " + "ao usuário logado.");
+
+				listar(request, response);
+
+				return;
+			}
+
+			if (categoriaDAO.possuiMovimentacoes(id)) {
+
+				request.getSession().setAttribute("erroCategoria", "Não é possível excluir esta categoria "
+						+ "porque existem movimentações vinculadas " + "a ela.");
+
+				listar(request, response);
+
+				return;
+			}
+
+			boolean excluida = categoriaDAO.excluir(id);
+
+			if (excluida) {
+
+				request.getSession().setAttribute("sucessoCategoria", "Categoria excluída com sucesso.");
+
+			} else {
+
+				request.getSession().setAttribute("erroCategoria", "Não foi possível excluir a categoria.");
+			}
+
+			listar(request, response);
+
+		} catch (NumberFormatException e) {
+
+			request.getSession().setAttribute("erroCategoria", "ID da categoria inválido.");
+
+			listar(request, response);
+
+		} catch (Exception e) {
+
+			e.printStackTrace();
+
+			request.getSession().setAttribute("erroCategoria", "Ocorreu um erro ao excluir a categoria.");
+
+			listar(request, response);
+		}
+	}
+
+	private void listar(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+
+		HttpSession session = request.getSession(false);
+
+		if (session == null) {
+			throw new ServletException("Sessão não encontrada.");
+		}
+
+		UsuarioModel usuario = (UsuarioModel) session.getAttribute("usuario");
+
+		if (usuario == null) {
+			throw new ServletException("Usuário não autenticado.");
+		}
+
+		String cpf = usuario.getCPF();
+
+		ArrayList<CategoriaModel> lista = categoriaDAO.listarPorUsuario(cpf);
+
+		request.setAttribute("listaCategorias", lista);
+
+		request.getRequestDispatcher("/pages/categoria_pgs/categorias.jsp").forward(request, response);
+	}
+
+	private void listarPorUsuario(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
+
+		String cpf = request.getParameter("cpf");
+
+		ArrayList<CategoriaModel> lista = categoriaDAO.listarPorUsuario(cpf);
+
+		request.setAttribute("listaCategorias", lista);
+
+		request.getRequestDispatcher("/pages/categoria_pgs/categorias.jsp").forward(request, response);
+	}
+
+	private void listarPorTipo(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
+
+		String cpf = request.getParameter("cpf");
+		String tipo = request.getParameter("tipo");
+
+		ArrayList<CategoriaModel> lista = categoriaDAO.listarPorTipo(cpf, tipo);
+
+		request.setAttribute("listaCategorias", lista);
+
+		request.getRequestDispatcher("/pages/categoria_pgs/categorias.jsp").forward(request, response);
+	}
+
+	private CategoriaModel criarCategoria(HttpServletRequest request) {
+
+		CategoriaModel categoria = new CategoriaModel();
+
+		String nome = request.getParameter("nomeCategoria");
+
+		String tipo = request.getParameter("tipoCategoria");
+
+		String descricao = request.getParameter("descCategoria");
+
+		categoria.setNomeCategoria(nome);
+		categoria.setTipoCategoria(tipo);
+		categoria.setDescCategoria(descricao);
+
+		return categoria;
+	}
+
+	private UsuarioModel obterUsuario(HttpServletRequest request) {
+
+		HttpSession session = request.getSession(false);
+
+		if (session == null) {
+			return null;
+		}
+
+		return (UsuarioModel) session.getAttribute("usuario");
+	}
 }

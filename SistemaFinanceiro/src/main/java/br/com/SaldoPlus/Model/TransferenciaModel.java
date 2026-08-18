@@ -7,7 +7,7 @@ public class TransferenciaModel {
     private int ID_Transferencia;
     private int ContaFinanceiraID;
     private int CategoriaID;
-    private int RecorrenciaID;
+    private Integer RecorrenciaID;
     private String TipoTransferencia;
     private String StatusTransferencia;
     private double ValorTransferencia;
@@ -18,7 +18,7 @@ public class TransferenciaModel {
     public TransferenciaModel() {
     }
 
-    public TransferenciaModel(int ID_Transferencia, int ContaFinanceiraID, int CategoriaID, int RecorrenciaID, String TipoTransferencia,
+    public TransferenciaModel(int ID_Transferencia, int ContaFinanceiraID, int CategoriaID, Integer RecorrenciaID, String TipoTransferencia,
             String StatusTransferencia, double ValorTransferencia, Date DataTransferencia, boolean Recorrente, String DescTransferencia) {
 
     	
@@ -34,7 +34,7 @@ public class TransferenciaModel {
         this.DescTransferencia = DescTransferencia;
     }
 
-    public TransferenciaModel(int ContaFinanceiraID, int CategoriaID, int RecorrenciaID, String TipoTransferencia, String StatusTransferencia, 
+    public TransferenciaModel(int ContaFinanceiraID, int CategoriaID, Integer RecorrenciaID, String TipoTransferencia, String StatusTransferencia, 
     		double ValorTransferencia, Date DataTransferencia, boolean Recorrente, String DescTransferencia) {
 
     	

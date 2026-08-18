@@ -188,5 +188,114 @@ public class UsuarioDAO {
         }
 
     }
+    
+    public boolean alterarSenha(
+            String cpf,
+            String senhaAtual,
+            String novaSenha) {
+
+        String sqlVerificar =
+                "SELECT senha "
+                + "FROM usuario "
+                + "WHERE CPF = ?";
+
+        String senhaBanco = null;
+
+        try {
+
+            conexao = Conexao.getConnection();
+
+            pstmt = conexao.prepareStatement(
+                    sqlVerificar
+            );
+
+            pstmt.setString(
+                    1,
+                    cpf
+            );
+
+            rs = pstmt.executeQuery();
+
+            if (rs.next()) {
+
+                senhaBanco =
+                        rs.getString("senha");
+
+            } else {
+
+                return false;
+            }
+
+        } catch (SQLException e) {
+
+            e.printStackTrace();
+
+            return false;
+
+        } finally {
+
+            Conexao.closeConnection(
+                    conexao,
+                    pstmt,
+                    rs
+            );
+        }
+
+
+        /*
+         * Verifica a senha atual.
+         */
+
+        if (!senhaBanco.equals(senhaAtual)) {
+
+            return false;
+        }
+
+
+        /*
+         * Atualiza a senha.
+         */
+
+        String sqlAtualizar =
+                "UPDATE usuario "
+                + "SET senha = ? "
+                + "WHERE CPF = ?";
+
+        try {
+
+            conexao =
+                    Conexao.getConnection();
+
+            pstmt =
+                    conexao.prepareStatement(
+                            sqlAtualizar
+                    );
+
+            pstmt.setString(
+                    1,
+                    novaSenha
+            );
+
+            pstmt.setString(
+                    2,
+                    cpf
+            );
+
+            return pstmt.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+
+            e.printStackTrace();
+
+            return false;
+
+        } finally {
+
+            Conexao.closeConnection(
+                    conexao,
+                    pstmt
+            );
+        }
+    }
 
 }

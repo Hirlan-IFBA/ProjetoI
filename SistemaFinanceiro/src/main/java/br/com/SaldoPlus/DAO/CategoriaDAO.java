@@ -327,4 +327,42 @@ public class CategoriaDAO {
 
     }
 
+    public boolean possuiMovimentacoes(int idCategoria) {
+
+        String sql =
+                "SELECT COUNT(*) AS total " +
+                "FROM transferencia " +
+                "WHERE categoria_id = ?";
+
+        try {
+
+            conexao = Conexao.getConnection();
+
+            pstmt = conexao.prepareStatement(sql);
+
+            pstmt.setInt(1, idCategoria);
+
+            rs = pstmt.executeQuery();
+
+            if (rs.next()) {
+
+                return rs.getInt("total") > 0;
+            }
+
+        } catch (SQLException e) {
+
+            e.printStackTrace();
+
+        } finally {
+
+            Conexao.closeConnection(
+                    conexao,
+                    pstmt,
+                    rs
+            );
+        }
+
+        return false;
+    }
+    
 }

@@ -15,186 +15,232 @@ import br.com.SaldoPlus.Model.UsuarioModel;
 @WebServlet("/UsuarioController")
 public class UsuarioController extends HttpServlet {
 
-    private static final long serialVersionUID = 1L;
+	private static final long serialVersionUID = 1L;
 
-    private UsuarioDAO usuarioDAO;
+	private UsuarioDAO usuarioDAO;
 
-    @Override
-    public void init() throws ServletException {
-        usuarioDAO = new UsuarioDAO();
-    }
+	private static final String ACESSO = "/pages/usuario_pgs/acesso.jsp";
 
-    @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+	private static final String CADASTRO = "/pages/usuario_pgs/cadastro.jsp";
 
-        String action = request.getParameter("action");
+	@Override
+	public void init() throws ServletException {
 
-        try {
+		usuarioDAO = new UsuarioDAO();
+	}
 
-            if (action == null || action.equals("login")) {
-                request.getRequestDispatcher("/index.jsp")
-                       .forward(request, response);
+	@Override
+	protected void doGet(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
 
-            } else if (action.equals("sair")) {
-                sair(request, response);
+		String action = request.getParameter("action");
 
-            } else {
-                response.sendRedirect("index.jsp");
-            }
+		try {
 
-        } catch (Exception e) {
-            throw new ServletException(e);
-        }
-    }
+			if (action == null || action.equals("login")) {
 
-    @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+				request.getRequestDispatcher(ACESSO).forward(request, response);
 
-        String action = request.getParameter("action");
+			} else if (action.equals("cadastro")) {
 
-        try {
+				request.getRequestDispatcher(CADASTRO).forward(request, response);
 
-            switch (action) {
+			} else if (action.equals("sair")) {
 
-                case "cadastrar":
-                    cadastrar(request, response);
-                    break;
+				sair(request, response);
 
-                case "login":
-                    login(request, response);
-                    break;
+			} else {
 
-                case "atualizar":
-                    atualizar(request, response);
-                    break;
+				response.sendRedirect(request.getContextPath() + ACESSO);
+			}
 
-                case "excluir":
-                    excluir(request, response);
-                    break;
+		} catch (Exception e) {
 
-                default:
-                    response.sendRedirect("index.jsp");
-                    break;
-            }
+			throw new ServletException(e);
+		}
+	}
 
-        } catch (Exception e) {
-            throw new ServletException(e);
-        }
-    }
+	@Override
+	protected void doPost(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
 
-    private void cadastrar(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+		String action = request.getParameter("action");
 
-        String cpf = request.getParameter("cpf");
-        String nome = request.getParameter("nome");
-        String email = request.getParameter("email");
-        String senha = request.getParameter("senha");
+		try {
 
-        UsuarioModel usuario = new UsuarioModel();
+			if ("cadastrar".equals(action)) {
 
-        usuario.setCPF(cpf);
-        usuario.setNome(nome);
-        usuario.setEmail(email);
-        usuario.setSenha(senha);
+				cadastrar(request, response);
 
-        boolean cadastrado = usuarioDAO.cadastrar(usuario);
+			} else if ("login".equals(action)) {
 
-        if (cadastrado) {
+				login(request, response);
 
-            response.sendRedirect("index.jsp");
+			} else if ("atualizar".equals(action)) {
 
-        } else {
+				atualizar(request, response);
 
-            request.setAttribute("erro", "Não foi possível realizar o cadastro.");
+			} else if ("excluir".equals(action)) {
 
-            request.getRequestDispatcher("/cadastro.jsp").forward(request, response);
-        }
-    }
+				excluir(request, response);
 
-    private void login(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+			} else {
 
-        String email = request.getParameter("email");
-        String senha = request.getParameter("senha");
+				response.sendRedirect(request.getContextPath() + ACESSO);
+			}
 
-        UsuarioModel usuario = usuarioDAO.login(email, senha);
+		} catch (Exception e) {
 
-        if (usuario != null) {
+			throw new ServletException(e);
+		}
+	}
 
-            HttpSession session = request.getSession();
+	private void cadastrar(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
 
-            session.setAttribute("usuario", usuario);
+		String cpf = request.getParameter("cpf");
 
-            response.sendRedirect("dashboard.jsp");
+		String nome = request.getParameter("nome");
 
-        } else {
+		String email = request.getParameter("email");
 
-            request.setAttribute("erro","E-mail ou senha inválidos.");
+		String senha = request.getParameter("senha");
 
-            request.getRequestDispatcher("/index.jsp").forward(request, response);
-        }
-    }
+		String confirmarSenha = request.getParameter("confirmarSenha");
 
-    private void atualizar(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+		if (senha == null || !senha.equals(confirmarSenha)) {
 
-        String cpf = request.getParameter("cpf");
-        String nome = request.getParameter("nome");
-        String email = request.getParameter("email");
-        String senha = request.getParameter("senha");
+			request.setAttribute("erro", "As senhas não coincidem.");
 
-        UsuarioModel usuario = new UsuarioModel();
+			request.getRequestDispatcher(CADASTRO).forward(request, response);
 
-        usuario.setCPF(cpf);
-        usuario.setNome(nome);
-        usuario.setEmail(email);
-        usuario.setSenha(senha);
+			return;
+		}
 
-        boolean atualizado = usuarioDAO.atualizar(usuario);
+		UsuarioModel usuario = new UsuarioModel();
 
-        if (atualizado) {
+		usuario.setCPF(cpf);
+		usuario.setNome(nome);
+		usuario.setEmail(email);
+		usuario.setSenha(senha);
 
-            HttpSession session = request.getSession();
+		boolean cadastrado = usuarioDAO.cadastrar(usuario);
 
-            session.setAttribute("usuario", usuario);
+		if (cadastrado) {
 
-            response.sendRedirect("dashboard.jsp");
+			request.setAttribute("sucesso",
+					"Cadastro realizado com sucesso! " + "Agora você já pode entrar na sua conta.");
 
-        } else {
+			request.getRequestDispatcher(ACESSO).forward(request, response);
 
-            request.setAttribute("erro","Não foi possível atualizar os dados.");
+		} else {
 
-            request.getRequestDispatcher("/perfil.jsp").forward(request, response);
-        }
-    }
+			request.setAttribute("erro", "Não foi possível realizar o cadastro. " + "Verifique se o CPF ou e-mail "
+					+ "já estão cadastrados.");
 
-    private void excluir(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+			request.getRequestDispatcher(CADASTRO).forward(request, response);
+		}
+	}
 
-        String cpf = request.getParameter("cpf");
+	private void login(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 
-        boolean excluido = usuarioDAO.excluir(cpf);
+		String email = request.getParameter("email");
 
-        if (excluido) {
+		String senha = request.getParameter("senha");
 
-            HttpSession session = request.getSession();
+		UsuarioModel usuario = usuarioDAO.login(email, senha);
 
-            session.invalidate();
+		if (usuario != null) {
 
-            response.sendRedirect("index.jsp");
+			HttpSession session = request.getSession();
 
-        } else {
+			session.setAttribute("usuario", usuario);
 
-            request.setAttribute("erro","Não foi possível excluir.");
+			response.sendRedirect(request.getContextPath() + "/DashboardController");
 
-            response.sendRedirect("dashboard.jsp");
-        }
-    }
+		} else {
 
-    private void sair(HttpServletRequest request, HttpServletResponse response) throws IOException {
+			request.setAttribute("erro", "E-mail ou senha inválidos.");
 
-        HttpSession session = request.getSession(false);
+			request.getRequestDispatcher(ACESSO).forward(request, response);
+		}
+	}
 
-        if (session != null) {
-        	session.invalidate();
-        }
+	private void atualizar(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
 
-        response.sendRedirect("index.jsp");
-    }
+		String cpf = request.getParameter("cpf");
+
+		String nome = request.getParameter("nome");
+
+		String email = request.getParameter("email");
+
+		String senha = request.getParameter("senha");
+
+		UsuarioModel usuario = new UsuarioModel();
+
+		usuario.setCPF(cpf);
+		usuario.setNome(nome);
+		usuario.setEmail(email);
+		usuario.setSenha(senha);
+
+		boolean atualizado = usuarioDAO.atualizar(usuario);
+
+		if (atualizado) {
+
+			HttpSession session = request.getSession();
+
+			session.setAttribute("usuario", usuario);
+
+			request.setAttribute("sucesso", "Dados atualizados com sucesso.");
+
+			request.getRequestDispatcher(ACESSO).forward(request, response);
+
+		} else {
+
+			request.setAttribute("erro", "Não foi possível atualizar os dados.");
+
+			request.getRequestDispatcher(ACESSO).forward(request, response);
+		}
+	}
+
+	private void excluir(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
+
+		String cpf = request.getParameter("cpf");
+
+		boolean excluido = usuarioDAO.excluir(cpf);
+
+		if (excluido) {
+
+			HttpSession session = request.getSession(false);
+
+			if (session != null) {
+
+				session.invalidate();
+			}
+
+			request.setAttribute("sucesso", "Conta excluída com sucesso.");
+
+			request.getRequestDispatcher(ACESSO).forward(request, response);
+
+		} else {
+
+			request.setAttribute("erro", "Não foi possível excluir a conta.");
+
+			request.getRequestDispatcher(ACESSO).forward(request, response);
+		}
+	}
+
+	private void sair(HttpServletRequest request, HttpServletResponse response) throws IOException {
+
+		HttpSession session = request.getSession(false);
+
+		if (session != null) {
+
+			session.invalidate();
+		}
+
+		response.sendRedirect(request.getContextPath() + ACESSO);
+	}
 }

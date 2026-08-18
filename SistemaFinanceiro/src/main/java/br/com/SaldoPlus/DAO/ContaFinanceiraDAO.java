@@ -24,7 +24,19 @@ public class ContaFinanceiraDAO {
 
         try {
 
+            System.out.println("====================================");
+            System.out.println("DAO - CADASTRANDO CONTA");
+            System.out.println("CPF: " + conta.getUsuarioCPF());
+            System.out.println("Nome: " + conta.getNomeConta());
+            System.out.println("Tipo: " + conta.getTipoConta());
+            System.out.println("Saldo: " + conta.getSaldoInicial());
+            System.out.println("Banco: " + conta.getBanco());
+            System.out.println("Ativa: " + conta.isAtiva());
+
             conexao = Conexao.getConnection();
+
+            System.out.println("Conexão com banco OK.");
+
             pstmt = conexao.prepareStatement(sql);
 
             pstmt.setString(1, conta.getUsuarioCPF());
@@ -34,21 +46,36 @@ public class ContaFinanceiraDAO {
             pstmt.setString(5, conta.getBanco());
             pstmt.setBoolean(6, conta.isAtiva());
 
-            pstmt.executeUpdate();
+            int linhasAfetadas = pstmt.executeUpdate();
 
-            return true;
+            System.out.println(
+                    "Linhas inseridas: " + linhasAfetadas);
+
+            System.out.println("====================================");
+
+            return linhasAfetadas > 0;
 
         } catch (SQLException e) {
 
+            System.out.println("====================================");
+            System.out.println("ERRO SQL AO CADASTRAR CONTA");
+            System.out.println("====================================");
+
+            System.out.println("Mensagem: " + e.getMessage());
+            System.out.println("Código SQL: " + e.getErrorCode());
+            System.out.println("Estado SQL: " + e.getSQLState());
+
             e.printStackTrace();
+
             return false;
 
         } finally {
 
-            Conexao.closeConnection(conexao, pstmt);
-
+            Conexao.closeConnection(
+                    conexao,
+                    pstmt
+            );
         }
-
     }
 
    
@@ -176,34 +203,83 @@ public class ContaFinanceiraDAO {
         }
 
     }
-
     
-    public boolean excluir(int id) {
+    public boolean possuiMovimentacoes(int idConta) {
 
-        String sql = "DELETE FROM conta_financeira WHERE id_conta_financeira = ?";
+        String sql =
+                "SELECT COUNT(*) AS total " +
+                "FROM transferencia " +
+                "WHERE conta_financeira_id = ?";
 
         try {
 
             conexao = Conexao.getConnection();
+
             pstmt = conexao.prepareStatement(sql);
 
-            pstmt.setInt(1, id);
+            pstmt.setInt(1, idConta);
 
-            pstmt.executeUpdate();
+            rs = pstmt.executeQuery();
 
-            return true;
+            if (rs.next()) {
+
+                return rs.getInt("total") > 0;
+            }
 
         } catch (SQLException e) {
 
             e.printStackTrace();
+
+        } finally {
+
+            Conexao.closeConnection(
+                    conexao,
+                    pstmt,
+                    rs
+            );
+        }
+
+        return false;
+    }
+
+    
+    public boolean excluir(int id) {
+
+        String sql =
+                "DELETE FROM conta_financeira " +
+                "WHERE id_conta_financeira = ?";
+
+        try {
+
+            conexao = Conexao.getConnection();
+
+            pstmt = conexao.prepareStatement(sql);
+
+            pstmt.setInt(1, id);
+
+            int linhas =
+                    pstmt.executeUpdate();
+
+            return linhas > 0;
+
+        } catch (SQLException e) {
+
+            System.out.println(
+                    "ERRO AO EXCLUIR CONTA: "
+                    + e.getMessage()
+            );
+
+            e.printStackTrace();
+
             return false;
 
         } finally {
 
-            Conexao.closeConnection(conexao, pstmt);
-
+            Conexao.closeConnection(
+                    conexao,
+                    pstmt
+            );
         }
-
-    }
+    }	
 
 }

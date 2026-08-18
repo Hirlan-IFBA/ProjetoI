@@ -7,23 +7,39 @@ public class RecorrenciaModel {
     private String DataInicio;
     private String DataFim;
     private int Repeticoes;
+    private double ValorAtual;
 
     public RecorrenciaModel() {
     }
 
-    public RecorrenciaModel(int ID_Recorrencia, String Frequencia, String DataInicio,  String DataFim, int Repeticoes) {
+    public RecorrenciaModel(
+            int ID_Recorrencia,
+            String Frequencia,
+            String DataInicio,
+            String DataFim,
+            int Repeticoes,
+            double ValorAtual) {
+
         this.ID_Recorrencia = ID_Recorrencia;
         this.Frequencia = Frequencia;
         this.DataInicio = DataInicio;
         this.DataFim = DataFim;
         this.Repeticoes = Repeticoes;
+        this.ValorAtual = ValorAtual;
     }
 
-    public RecorrenciaModel(String Frequencia, String DataInicio,String DataFim, int Repeticoes) {
+    public RecorrenciaModel(
+            String Frequencia,
+            String DataInicio,
+            String DataFim,
+            int Repeticoes,
+            double ValorAtual) {
+
         this.Frequencia = Frequencia;
         this.DataInicio = DataInicio;
         this.DataFim = DataFim;
         this.Repeticoes = Repeticoes;
+        this.ValorAtual = ValorAtual;
     }
 
     public int getID_Recorrencia() {
@@ -66,4 +82,11 @@ public class RecorrenciaModel {
         this.Repeticoes = Repeticoes;
     }
 
+    public double getValorAtual() {
+        return ValorAtual;
+    }
+
+    public void setValorAtual(double ValorAtual) {
+        this.ValorAtual = ValorAtual;
+    }
 }
