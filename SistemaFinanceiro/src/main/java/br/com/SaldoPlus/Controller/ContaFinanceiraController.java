@@ -135,7 +135,7 @@ public class ContaFinanceiraController extends HttpServlet {
 				System.out.println("DAO RETORNOU FALSE");
 				System.out.println("====================================");
 
-				request.setAttribute("erro", "Não foi possível cadastrar a conta. " + "Verifique o console do Tomcat.");
+				request.setAttribute("erro", "Não foi possível cadastrar a conta. Verifique o console do Tomcat.");
 
 				listar(request, response);
 			}
@@ -290,7 +290,7 @@ public class ContaFinanceiraController extends HttpServlet {
 			if (possuiMovimentacoes) {
 
 				request.setAttribute("erro",
-						"Não é possível excluir esta conta porque " + "existem movimentações vinculadas a ela. "
+						"Não é possível excluir esta conta porque existem movimentações vinculadas a ela. "
 								+ "Para preservar seu histórico financeiro, "
 								+ "desative a conta em vez de excluí-la.");
 

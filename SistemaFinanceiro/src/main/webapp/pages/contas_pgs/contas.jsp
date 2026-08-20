@@ -166,7 +166,7 @@ String sucesso = (String) request.getAttribute("sucesso");
          CARDS
          ================================================= -->
 
-			<section class="cards">	
+			<section class="cards">
 
 
 				<!-- TOTAL -->
@@ -204,29 +204,21 @@ String sucesso = (String) request.getAttribute("sucesso");
 					<p>Maior Saldo</p>
 
 					<%
-    Double maiorSaldoAtual =
-        (Double) request.getAttribute(
-            "maiorSaldoAtual"
-        );
+					Double maiorSaldoAtual = (Double) request.getAttribute("maiorSaldoAtual");
 
-    if (maiorSaldoAtual == null) {
-        maiorSaldoAtual = 0.0;
-    }
-%>
+					if (maiorSaldoAtual == null) {
+						maiorSaldoAtual = 0.0;
+					}
+					%>
 
-<h3>
+					<h3>
 
-    R$
-    <%= String.format(
-            "%.2f",
-            maiorSaldoAtual
-        ).replace(".", ",") %>
+						R$
+						<%=String.format("%.2f", maiorSaldoAtual).replace(".", ",")%>
 
-</h3>
+					</h3>
 
-<span>
-    Saldo atual
-</span>
+					<span> Saldo atual </span>
 
 				</div>
 
@@ -238,25 +230,19 @@ String sucesso = (String) request.getAttribute("sucesso");
 					<p>Contas Digitais</p>
 
 					<%
-    Double totalContasDigitais =
-        (Double) request.getAttribute(
-            "totalContasDigitais"
-        );
+					Double totalContasDigitais = (Double) request.getAttribute("totalContasDigitais");
 
-    if (totalContasDigitais == null) {
-        totalContasDigitais = 0.0;
-    }
-%>
+					if (totalContasDigitais == null) {
+						totalContasDigitais = 0.0;
+					}
+					%>
 
-<h3>
+					<h3>
 
-    R$
-    <%= String.format(
-            "%.2f",
-            totalContasDigitais
-        ).replace(".", ",") %>
+						R$
+						<%=String.format("%.2f", totalContasDigitais).replace(".", ",")%>
 
-</h3>
+					</h3>
 
 					<span> Conta Digital </span>
 
@@ -270,29 +256,22 @@ String sucesso = (String) request.getAttribute("sucesso");
 					<p>Poupança</p>
 
 					<%
-    Double totalPoupanca =
-        (Double) request.getAttribute(
-            "totalPoupanca"
-        );
+					Double totalPoupanca = (Double) request.getAttribute("totalPoupanca");
 
-    if (totalPoupanca == null) {
-        totalPoupanca = 0.0;
-    }
-%>
+					if (totalPoupanca == null) {
+						totalPoupanca = 0.0;
+					}
+					%>
 
-<h3>
+					<h3>
 
-    R$
-    <%= String.format(
-            "%.2f",
-            totalPoupanca
-        ).replace(".", ",") %>
+						R$
+						<%=String.format("%.2f", totalPoupanca).replace(".", ",")%>
 
-</h3>
-<span>
-    Total em Poupança
-</span>
-</div>>
+					</h3>
+					<span> Total em Poupança </span>
+				</div>
+				>
 
 			</section>
 

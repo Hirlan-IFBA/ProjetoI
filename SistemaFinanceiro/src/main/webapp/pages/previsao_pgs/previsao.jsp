@@ -1,9 +1,10 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ page import="java.util.ArrayList" %>
-<%@ page import="java.sql.Date" %>
-<%@ page import="br.com.SaldoPlus.Model.ContaFinanceiraModel" %>
-<%@ page import="br.com.SaldoPlus.Model.TransferenciaModel" %>
-<%@ page import="br.com.SaldoPlus.Model.UsuarioModel" %>
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+	pageEncoding="UTF-8"%>
+<%@ page import="java.util.ArrayList"%>
+<%@ page import="java.sql.Date"%>
+<%@ page import="br.com.SaldoPlus.Model.ContaFinanceiraModel"%>
+<%@ page import="br.com.SaldoPlus.Model.TransferenciaModel"%>
+<%@ page import="br.com.SaldoPlus.Model.UsuarioModel"%>
 
 <%
     /*
@@ -179,508 +180,424 @@
 
 <head>
 
-    <meta charset="UTF-8">
+<meta charset="UTF-8">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>
-        Saldo+ | Previsão de Saldo Futuro
-    </title>
+<title>Saldo+ | Previsão de Saldo Futuro</title>
 
-    <link rel="stylesheet"
-          href="${pageContext.request.contextPath}/pages/dashboard_pgs/style.css">
+<link rel="stylesheet"
+	href="${pageContext.request.contextPath}/pages/dashboard_pgs/style.css">
 
 </head>
 
 
 <body>
 
-<div class="app">
+	<div class="app">
 
 
-    <!-- =====================================================
+		<!-- =====================================================
          MENU LATERAL
          ===================================================== -->
 
-   <aside class="sidebar">
+		<aside class="sidebar">
 
 
-    <div class="logo">
+			<div class="logo">
 
-        <h1>
-            Saldo<span>+</span>
-        </h1>
+				<h1>
+					Saldo<span>+</span>
+				</h1>
 
-        <p>
-            Controle financeiro
-        </p>
+				<p>Controle financeiro</p>
 
-    </div>
+			</div>
 
 
-    <!-- MENU PRINCIPAL -->
+			<!-- MENU PRINCIPAL -->
 
-    <nav class="menu">
+			<nav class="menu">
 
-        <a href="${pageContext.request.contextPath}/DashboardController">
-            Dashboard
-        </a>
-        
-        <a href="${pageContext.request.contextPath}/TransferenciaController?action=listar">
-            Movimentações
-        </a>
-        
+				<a href="${pageContext.request.contextPath}/DashboardController">
+					Dashboard </a> <a
+					href="${pageContext.request.contextPath}/TransferenciaController?action=listar">
+					Movimentações </a> <a
+					href="${pageContext.request.contextPath}/ContaFinanceiraController?action=listar">
+					Contas </a> <a
+					href="${pageContext.request.contextPath}/CategoriaController?action=listar">
+					Categorias </a> <a
+					href="${pageContext.request.contextPath}/TransferenciaController?action=previsao"
+					class="active"> Previsão </a>
 
-        <a href="${pageContext.request.contextPath}/ContaFinanceiraController?action=listar">
-            Contas
-        </a>
-
-        <a href="${pageContext.request.contextPath}/CategoriaController?action=listar">
-            Categorias
-        </a>
-
-        <a href="${pageContext.request.contextPath}/TransferenciaController?action=previsao"
-           class="active">
-            Previsão
-        </a>
-
-    </nav>
+			</nav>
 
 
-    <!-- PARTE INFERIOR DA SIDEBAR -->
+			<!-- PARTE INFERIOR DA SIDEBAR -->
 
-    <div class="sidebar-bottom">
-
-
-        <!-- USUÁRIO -->
-
-        <div class="user-box">
-
-            <div class="user-avatar">
-
-                <%= inicial %>
-
-            </div>
+			<div class="sidebar-bottom">
 
 
-            <div class="user-info">
+				<!-- USUÁRIO -->
 
-                <strong>
-                    <%= nomeUsuario %>
-                </strong>
+				<div class="user-box">
 
-                <% if (!emailUsuario.isEmpty()) { %>
+					<div class="user-avatar">
 
-                    <span>
-                        <%= emailUsuario %>
-                    </span>
+						<%= inicial %>
 
-                <% } %>
-
-                <small>
-                    Logado
-                </small>
-
-            </div>
-
-        </div>
+					</div>
 
 
-        <!-- AÇÕES DA CONTA -->
+					<div class="user-info">
 
-        <div class="sidebar-actions">
+						<strong> <%= nomeUsuario %>
+						</strong>
 
-            <a href="${pageContext.request.contextPath}/ConfiguracaoController?action=abrir">
-                 Configurações
-            </a>
+						<% if (!emailUsuario.isEmpty()) { %>
 
-            <a href="${pageContext.request.contextPath}/UsuarioController?action=sair">
-                Sair
-            </a>
+						<span> <%= emailUsuario %>
+						</span>
 
-        </div>
+						<% } %>
 
-    </div>
+						<small> Logado </small>
 
-</aside>
-    <!-- =====================================================
+					</div>
+
+				</div>
+
+
+				<!-- AÇÕES DA CONTA -->
+
+				<div class="sidebar-actions">
+
+					<a
+						href="${pageContext.request.contextPath}/ConfiguracaoController?action=abrir">
+						Configurações </a> <a
+						href="${pageContext.request.contextPath}/UsuarioController?action=sair">
+						Sair </a>
+
+				</div>
+
+			</div>
+
+		</aside>
+		<!-- =====================================================
          CONTEÚDO PRINCIPAL
          ===================================================== -->
 
-    <main class="main-content">
+		<main class="main-content">
 
 
-        <!-- TOPO -->
+			<!-- TOPO -->
 
-        <header class="topbar">
+			<header class="topbar">
 
-            <div>
+				<div>
 
-                <h2>
-                    Previsão de Saldo Futuro
-                </h2>
+					<h2>Previsão de Saldo Futuro</h2>
 
-                <p>
-                    Projete seu saldo futuro.
-                </p>
+					<p>Projete seu saldo futuro.</p>
 
-            </div>
+				</div>
 
 
-            <div class="actions">
+				<div class="actions">
 
-                <a href="${pageContext.request.contextPath}/TransferenciaController?action=novo"
-                   class="btn-primary">
+					<a
+						href="${pageContext.request.contextPath}/TransferenciaController?action=novo"
+						class="btn-primary"> + Nova Movimentação </a>
 
-                    + Nova Movimentação
+				</div>
 
-                </a>
-
-            </div>
-
-        </header>
+			</header>
 
 
-        <!-- =================================================
+			<!-- =================================================
              MENSAGEM DE ERRO
              ================================================= -->
 
-        <% if (request.getAttribute("erro") != null) { %>
+			<% if (request.getAttribute("erro") != null) { %>
 
-            <section class="panel">
+			<section class="panel">
 
-                <div class="panel-header">
+				<div class="panel-header">
 
-                    <h3>
-                        Erro
-                    </h3>
+					<h3>Erro</h3>
 
-                </div>
+				</div>
 
-                <p>
-                    <%= request.getAttribute("erro") %>
-                </p>
+				<p>
+					<%= request.getAttribute("erro") %>
+				</p>
 
-            </section>
+			</section>
 
-        <% } %>
+			<% } %>
 
 
-        <!-- =================================================
+			<!-- =================================================
              CONSULTAR PREVISÃO
              ================================================= -->
 
-        <section class="panel">
+			<section class="panel">
 
-            <div class="panel-header">
+				<div class="panel-header">
 
-                <h3>
-                    Consultar Previsão
-                </h3>
+					<h3>Consultar Previsão</h3>
 
-            </div>
+				</div>
 
 
-            <form action="${pageContext.request.contextPath}/TransferenciaController"
-                  method="get">
+				<form
+					action="${pageContext.request.contextPath}/TransferenciaController"
+					method="get">
 
 
-                <input type="hidden"
-                       name="action"
-                       value="saldoFuturo">
+					<input type="hidden" name="action" value="saldoFuturo">
 
 
-                <div class="form-grid">
+					<div class="form-grid">
 
 
-                    <!-- CONTA -->
+						<!-- CONTA -->
 
-                    <div class="input-group">
+						<div class="input-group">
 
-    <label for="idConta">
-        Conta financeira
-    </label>
+							<label for="idConta"> Conta financeira </label> <select
+								id="idConta" name="idConta">
 
-    <select
-        id="idConta"
-        name="idConta">
+								<option value="">Todas as contas</option>
 
-        <option value="">
-            Todas as contas
-        </option>
-
-        <%
+								<%
             for (ContaFinanceiraModel conta : contas) {
         %>
 
-            <option
-                value="<%= conta.getID_ContaFinanceira() %>"
-                <%= idContaSelecionada ==
+								<option value="<%= conta.getID_ContaFinanceira() %>"
+									<%= idContaSelecionada ==
                      conta.getID_ContaFinanceira()
                      ? "selected"
                      : "" %>>
 
-                <%= conta.getNomeConta() %>
+									<%= conta.getNomeConta() %>
 
-            </option>
+								</option>
 
-        <%
+								<%
             }
         %>
 
-    </select>
+							</select>
 
-</div>
-
-
-                    <!-- DATA -->
-
-                    <div class="input-group">
-
-                        <label for="previsao-data">
-                            Data futura
-                        </label>
+						</div>
 
 
-                        <input type="date"
-                               id="previsao-data"
-                               name="dataFinal"
-                               value="<%= dataSelecionada != null
+						<!-- DATA -->
+
+						<div class="input-group">
+
+							<label for="previsao-data"> Data futura </label> <input
+								type="date" id="previsao-data" name="dataFinal"
+								value="<%= dataSelecionada != null
                                     ? dataSelecionada.toString()
                                     : "" %>"
-                               required>
+								required>
 
-                    </div>
-
-
-                </div>
+						</div>
 
 
-                <div class="form-actions">
-
-                    <button class="btn-primary"
-                            type="submit">
-
-                        Calcular Previsão
-
-                    </button>
-
-                </div>
+					</div>
 
 
-            </form>
+					<div class="form-actions">
 
-        </section>
+						<button class="btn-primary" type="submit">Calcular
+							Previsão</button>
+
+					</div>
 
 
-        <!-- =================================================
+				</form>
+
+			</section>
+
+
+			<!-- =================================================
              CARDS
              ================================================= -->
 
-        <section class="cards">
+			<section class="cards">
 
 
-            <!-- SALDO ATUAL -->
+				<!-- SALDO ATUAL -->
 
-            <div class="card">
+				<div class="card">
 
-                <p>
-                    Saldo Atual
-                </p>
+					<p>Saldo Atual</p>
 
-                <h3>
-                    R$ <%= saldoAtualFormatado %>
-                </h3>
+					<h3>
+						R$
+						<%= saldoAtualFormatado %>
+					</h3>
 
-                <span class="positive">
-                    Valor confirmado
-                </span>
+					<span class="positive"> Valor confirmado </span>
 
-            </div>
+				</div>
 
 
-            <!-- ENTRADAS -->
+				<!-- ENTRADAS -->
 
-            <!-- ENTRADAS -->
+				<!-- ENTRADAS -->
 
-<div class="card">
+				<div class="card">
 
-    <p>
-        Entradas Previstas
-    </p>
+					<p>Entradas Previstas</p>
 
-    <h3>
-        R$ <%= entradasPrevistasFormatado %>
-    </h3>
+					<h3>
+						R$
+						<%= entradasPrevistasFormatado %>
+					</h3>
 
-    <span class="positive">
-        Até a data escolhida
-    </span>
+					<span class="positive"> Até a data escolhida </span>
 
-</div>
+				</div>
 
 
-<!-- SAÍDAS -->
+				<!-- SAÍDAS -->
 
-<div class="card">
+				<div class="card">
 
-    <p>
-        Saídas Previstas
-    </p>
+					<p>Saídas Previstas</p>
 
-    <h3>
-        R$ <%= saidasPrevistasFormatado %>
-    </h3>
+					<h3>
+						R$
+						<%= saidasPrevistasFormatado %>
+					</h3>
 
-    <span class="negative">
-        Até a data escolhida
-    </span>
+					<span class="negative"> Até a data escolhida </span>
 
-</div>
+				</div>
 
 
-            <!-- SALDO FUTURO -->
+				<!-- SALDO FUTURO -->
 
-            <div class="card alert-card">
+				<div class="card alert-card">
 
-                <p>
-                    Saldo Futuro
-                </p>
+					<p>Saldo Futuro</p>
 
-                <h3>
-                    R$ <%= saldoFuturoFormatado %>
-                </h3>
+					<h3>
+						R$
+						<%= saldoFuturoFormatado %>
+					</h3>
 
-                <span class="<%= classeSaldoFuturo %>">
+					<span class="<%= classeSaldoFuturo %>"> Resultado previsto </span>
 
-                    Resultado previsto
-
-                </span>
-
-            </div>
+				</div>
 
 
-        </section>
+			</section>
 
 
-        <!-- =================================================
+			<!-- =================================================
              LINHA DO TEMPO
              ================================================= -->
 
-        <section class="panel">
+			<section class="panel">
 
-            <div class="panel-header">
+				<div class="panel-header">
 
-                <h3>
-                    Linha do Tempo da Previsão
-                </h3>
+					<h3>Linha do Tempo da Previsão</h3>
 
-            </div>
+				</div>
 
 
-            <div class="timeline">
+				<div class="timeline">
 
 
-                <!-- HOJE -->
+					<!-- HOJE -->
 
-                <div class="timeline-item">
+					<div class="timeline-item">
 
-                    <strong>
-                        Hoje
-                    </strong>
+						<strong> Hoje </strong>
 
-                    <p>
-                        Saldo atual
-                    </p>
+						<p>Saldo atual</p>
 
-                    <h4>
-                        R$ <%= saldoAtualFormatado %>
-                    </h4>
+						<h4>
+							R$
+							<%= saldoAtualFormatado %>
+						</h4>
 
-                </div>
+					</div>
 
 
-                <!-- PRÓXIMO MÊS -->
+					<!-- PRÓXIMO MÊS -->
 
-                <div class="timeline-item">
+					<div class="timeline-item">
 
-                    <strong>
-                        Próximo mês
-                    </strong>
+						<strong> Próximo mês </strong>
 
-                    <p>
-                        Considerando lançamentos previstos
-                    </p>
+						<p>Considerando lançamentos previstos</p>
 
-                    <h4>
-    R$ <%= saldoProximoMesFormatado %>
-</h4>
+						<h4>
+							R$
+							<%= saldoProximoMesFormatado %>
+						</h4>
 
-                </div>
+					</div>
 
 
-                <!-- MÊS SEGUINTE -->
+					<!-- MÊS SEGUINTE -->
 
-                <div class="timeline-item">
+					<div class="timeline-item">
 
-                    <strong>
-                        Mês seguinte
-                    </strong>
+						<strong> Mês seguinte </strong>
 
-                    <p>
-                        Considerando lançamentos previstos
-                    </p>
+						<p>Considerando lançamentos previstos</p>
 
-                    <h4>
-    R$ <%= saldoMesSeguinteFormatado %>
-</h4>
+						<h4>
+							R$
+							<%= saldoMesSeguinteFormatado %>
+						</h4>
 
-                </div>
+					</div>
 
 
-                <!-- DATA ALVO -->
+					<!-- DATA ALVO -->
 
-                <div class="timeline-item">
+					<div class="timeline-item">
 
-                    <strong>
-                        Data alvo
-                    </strong>
+						<strong> Data alvo </strong>
 
-                    <p>
-                        Saldo ao final da projeção
-                    </p>
+						<p>Saldo ao final da projeção</p>
 
-                    <h4>
-                        R$ <%= saldoFuturoFormatado %>
-                    </h4>
+						<h4>
+							R$
+							<%= saldoFuturoFormatado %>
+						</h4>
 
-                </div>
+					</div>
 
 
-            </div>
+				</div>
 
-        </section>
-        <!-- =====================================================
+			</section>
+			<!-- =====================================================
      MOVIMENTAÇÕES CONSIDERADAS
      ===================================================== -->
 
-<section class="panel">
+			<section class="panel">
 
-    <div class="panel-header">
+				<div class="panel-header">
 
-        <h3>
-            Movimentações Consideradas
-        </h3>
+					<h3>Movimentações Consideradas</h3>
 
-        <span>
-            Lançamentos utilizados no cálculo
-        </span>
+					<span> Lançamentos utilizados no cálculo </span>
 
-    </div>
+				</div>
 
 
-    <%
+				<%
         ArrayList<TransferenciaModel> movimentacoesPrevisao =
             (ArrayList<TransferenciaModel>)
             request.getAttribute(
@@ -695,65 +612,47 @@
     %>
 
 
-    <div class="table-wrapper">
+				<div class="table-wrapper">
 
-        <table>
+					<table>
 
-            <thead>
+						<thead>
 
-                <tr>
+							<tr>
 
-                    <th>
-    Descrição
-</th>
+								<th>Descrição</th>
 
-<th>
-    Tipo
-</th>
+								<th>Tipo</th>
 
-<th>
-    Conta
-</th>
+								<th>Conta</th>
 
-<th>
-    Data
-</th>
+								<th>Data</th>
 
-<th>
-    Status
-</th>
+								<th>Status</th>
 
-<th>
-    Valor
-</th>
+								<th>Valor</th>
 
-                </tr>
+							</tr>
 
-            </thead>
+						</thead>
 
 
-            <tbody>
+						<tbody>
 
-            <%
+							<%
                 if (movimentacoesPrevisao.isEmpty()) {
             %>
 
-                <tr>
+							<tr>
 
-                    <td
-                        colspan="6"
-                        style="text-align:center;
-                               color:var(--muted);
-                               padding:20px;">
+								<td colspan="6"
+									style="text-align: center; color: var(--muted); padding: 20px;">
 
-                        Nenhuma movimentação prevista
-                        até a data selecionada.
+									Nenhuma movimentação prevista até a data selecionada.</td>
 
-                    </td>
+							</tr>
 
-                </tr>
-
-            <%
+							<%
 } else {
 
     for (
@@ -798,16 +697,12 @@
 %>
 
 
-                <tr>
+							<tr>
 
 
-                    <!-- DESCRIÇÃO -->
+								<!-- DESCRIÇÃO -->
 
-                    <td>
-
-                        <strong>
-
-                            <%= transferencia
+								<td><strong> <%= transferencia
                                 .getDescTransferencia() != null
                                 &&
                                 !transferencia
@@ -820,64 +715,37 @@
                                 "Sem descrição"
                             %>
 
-                        </strong>
-
-                    </td>
+								</strong></td>
 
 
-                    <!-- TIPO -->
+								<!-- TIPO -->
 
-                    <!-- TIPO -->
+								<!-- TIPO -->
 
-<td>
-
-    <%= entrada
+								<td><%= entrada
         ? "Entrada"
-        : "Saída" %>
-
-</td>
+        : "Saída" %></td>
 
 
-<!-- CONTA -->
+								<!-- CONTA -->
 
-<td>
-
-    <%= nomeConta %>
-
-</td>
+								<td><%= nomeConta %></td>
 
 
-<!-- DATA -->
+								<!-- DATA -->
 
-<td>
-
-    <%= transferencia
-        .getDataTransferencia() %>
-
-</td>
+								<td><%= transferencia
+        .getDataTransferencia() %></td>
 
 
-                    <!-- STATUS -->
+								<!-- STATUS -->
 
-                    <td>
-
-                        <span class="status previsto">
-
-                            Previsto
-
-                        </span>
-
-                    </td>
+								<td><span class="status previsto"> Previsto </span></td>
 
 
-                    <!-- VALOR -->
+								<!-- VALOR -->
 
-                    <td class="<%= classeValor %>">
-
-                        <%= sinal %>
-                        R$
-
-                        <%= String.format(
+								<td class="<%= classeValor %>"><%= sinal %> R$ <%= String.format(
                                 "%.2f",
                                 transferencia
                                     .getValorTransferencia()
@@ -885,119 +753,98 @@
                                 ".",
                                 ","
                             )
-                        %>
-
-                    </td>
+                        %></td>
 
 
-                </tr>
+							</tr>
 
 
-            <%
+							<%
                     }
                 }
             %>
 
-            </tbody>
+						</tbody>
 
-        </table>
+					</table>
 
-    </div>
+				</div>
 
-</section>
+			</section>
 
 
-        <!-- =================================================
+			<!-- =================================================
              INFORMAÇÕES DA CONSULTA
              ================================================= -->
 
-        <% if (dataSelecionada != null) { %>
+			<% if (dataSelecionada != null) { %>
 
-    <section class="panel">
+			<section class="panel">
 
-        <div class="panel-header">
+				<div class="panel-header">
 
-            <h3>
-                Consulta realizada
-            </h3>
+					<h3>Consulta realizada</h3>
 
-        </div>
+				</div>
 
-        <p>
+				<p>
 
-            Previsão calculada
+					Previsão calculada
 
-            <%
+					<%
                 if (idContaSelecionada > 0) {
             %>
 
-                para a conta selecionada
+					para a conta selecionada
 
-            <%
+					<%
                 } else {
             %>
 
-                para todas as contas
+					para todas as contas
 
-            <%
+					<%
                 }
             %>
 
-            até
-            <strong>
-                <%= dataSelecionada %>
-            </strong>.
+					até <strong> <%= dataSelecionada %>
+					</strong>.
 
-        </p>
+				</p>
 
-    </section>
+			</section>
 
-<% } %>
+			<% } %>
 
 
-    </main>
+		</main>
 
-</div>
+	</div>
 
 
-<script>
+	<script>
+		document.addEventListener("DOMContentLoaded", function() {
 
-document.addEventListener("DOMContentLoaded", function () {
+			const campoData = document.getElementById("dataFinal");
 
-    const campoData =
-        document.getElementById("dataFinal");
+			if (!campoData.value) {
 
-    if (!campoData.value) {
+				const hoje = new Date();
 
-        const hoje = new Date();
+				const data = new Date(hoje.getFullYear(), hoje.getMonth() + 4,
+						0);
 
-        const data =
-            new Date(
-                hoje.getFullYear(),
-                hoje.getMonth() + 4,
-                0
-            );
+				const ano = data.getFullYear();
 
-        const ano =
-            data.getFullYear();
+				const mes = String(data.getMonth() + 1).padStart(2, "0");
 
-        const mes =
-            String(
-                data.getMonth() + 1
-            ).padStart(2, "0");
+				const dia = String(data.getDate()).padStart(2, "0");
 
-        const dia =
-            String(
-                data.getDate()
-            ).padStart(2, "0");
+				campoData.value = ano + "-" + mes + "-" + dia;
+			}
 
-        campoData.value =
-            ano + "-" + mes + "-" + dia;
-    }
-
-});
-
-</script>
+		});
+	</script>
 
 </body>
 

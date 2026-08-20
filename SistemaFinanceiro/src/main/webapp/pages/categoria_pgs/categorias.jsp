@@ -1,41 +1,39 @@
 
-<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ page import="java.util.ArrayList" %>
-<%@ page import="br.com.SaldoPlus.Model.CategoriaModel" %>
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+	pageEncoding="UTF-8"%>
+<%@ page import="java.util.ArrayList"%>
+<%@ page import="br.com.SaldoPlus.Model.CategoriaModel"%>
 
 <%
-    String erroCategoria =
-            (String) session.getAttribute("erroCategoria");
+String erroCategoria = (String) session.getAttribute("erroCategoria");
 
-    String sucessoCategoria =
-            (String) session.getAttribute("sucessoCategoria");
+String sucessoCategoria = (String) session.getAttribute("sucessoCategoria");
 
-    session.removeAttribute("erroCategoria");
-    session.removeAttribute("sucessoCategoria");
+session.removeAttribute("erroCategoria");
+session.removeAttribute("sucessoCategoria");
 %>
 
 <%
-    ArrayList<CategoriaModel> listaCategorias =
-        (ArrayList<CategoriaModel>) request.getAttribute("listaCategorias");
+ArrayList<CategoriaModel> listaCategorias = (ArrayList<CategoriaModel>) request.getAttribute("listaCategorias");
 
-    if (listaCategorias == null) {
-        listaCategorias = new ArrayList<CategoriaModel>();
-    }
+if (listaCategorias == null) {
+	listaCategorias = new ArrayList<CategoriaModel>();
+}
 
-    int totalCategorias = listaCategorias.size();
-    int totalEntradas = 0;
-    int totalSaidas = 0;
+int totalCategorias = listaCategorias.size();
+int totalEntradas = 0;
+int totalSaidas = 0;
 
-    for (CategoriaModel categoria : listaCategorias) {
+for (CategoriaModel categoria : listaCategorias) {
 
-        if ("Entrada".equalsIgnoreCase(categoria.getTipoCategoria())) {
-            totalEntradas++;
-        }
+	if ("Entrada".equalsIgnoreCase(categoria.getTipoCategoria())) {
+		totalEntradas++;
+	}
 
-        if ("Saída".equalsIgnoreCase(categoria.getTipoCategoria())) {
-            totalSaidas++;
-        }
-    }
+	if ("Saída".equalsIgnoreCase(categoria.getTipoCategoria())) {
+		totalSaidas++;
+	}
+}
 %>
 
 <!DOCTYPE html>
@@ -43,786 +41,603 @@
 
 <head>
 
-    <meta charset="UTF-8">
+<meta charset="UTF-8">
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Saldo+ | Categorias</title>
+<title>Saldo+ | Categorias</title>
 
-    <link rel="stylesheet"
-          href="${pageContext.request.contextPath}/pages/dashboard_pgs/style.css">
+<link rel="stylesheet"
+	href="${pageContext.request.contextPath}/pages/dashboard_pgs/style.css">
 
+<style>
+#modalCategoria {
+	position: fixed;
+	inset: 0;
+	background: rgba(0, 0, 0, 0.50);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	z-index: 999999;
+}
+
+#modalCategoriaConteudo {
+	width: 420px;
+	max-width: 90%;
+	background: white;
+	border-radius: 16px;
+	padding: 30px;
+	text-align: center;
+	box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+#modalCategoriaConteudo h2 {
+	margin: 15px 0 10px;
+}
+
+#modalCategoriaConteudo p {
+	color: #666;
+	font-size: 14px;
+	line-height: 1.5;
+	margin-bottom: 25px;
+}
+
+#modalCategoriaConteudo button {
+	border: none;
+	padding: 10px 25px;
+	border-radius: 8px;
+	background: #2563eb;
+	color: white;
+	cursor: pointer;
+	font-size: 14px;
+}
+
+.modalCategoriaIcone {
+	width: 60px;
+	height: 60px;
+	margin: auto;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 28px;
+	font-weight: bold;
+}
+
+.erroCategoria {
+	background: #fee2e2;
+	color: #dc2626;
+}
+
+.sucessoCategoria {
+	background: #dcfce7;
+	color: #16a34a;
+}
+</style>
 </head>
 
 <body>
 
-<div class="app">
+	<div class="app">
 
-    <!-- =====================================================
+		<!-- =====================================================
          MENU LATERAL
          ===================================================== -->
 
- <aside class="sidebar">
+		<aside class="sidebar">
 
-    <div class="logo">
+			<div class="logo">
 
-        <h1>
-            Saldo<span>+</span>
-        </h1>
+				<h1>
+					Saldo<span>+</span>
+				</h1>
 
-        <p>Controle financeiro</p>
+				<p>Controle financeiro</p>
 
-    </div>
-
-
-    <!-- MENU PRINCIPAL -->
-
-    <nav class="menu">
-
-        <a href="${pageContext.request.contextPath}/DashboardController">
-            Dashboard
-        </a>
-        
-        <a href="${pageContext.request.contextPath}/TransferenciaController?action=listar">
-            Movimentações
-        </a>
-
-        <a href="${pageContext.request.contextPath}/ContaFinanceiraController?action=listar">
-            Contas
-        </a>
-
-        <a href="${pageContext.request.contextPath}/CategoriaController?action=listar"
-           class="active">
-            Categorias
-        </a>
-
-        <a href="${pageContext.request.contextPath}/TransferenciaController?action=previsao">
-            Previsão
-        </a>
-
-    </nav>
+			</div>
 
 
-    <!-- PARTE INFERIOR DA SIDEBAR -->
+			<!-- MENU PRINCIPAL -->
 
-    <div class="sidebar-bottom">
+			<nav class="menu">
 
+				<a href="${pageContext.request.contextPath}/DashboardController">
+					Dashboard </a> <a
+					href="${pageContext.request.contextPath}/TransferenciaController?action=listar">
+					Movimentações </a> <a
+					href="${pageContext.request.contextPath}/ContaFinanceiraController?action=listar">
+					Contas </a> <a
+					href="${pageContext.request.contextPath}/CategoriaController?action=listar"
+					class="active"> Categorias </a> <a
+					href="${pageContext.request.contextPath}/TransferenciaController?action=previsao">
+					Previsão </a>
 
-        <!-- USUÁRIO -->
-
-        <div class="user-box">
-
-            <div class="user-avatar">
-
-                <%
-                    String nomeUsuario = "Usuário";
-
-                    if (session.getAttribute("usuario") != null) {
-
-                        br.com.SaldoPlus.Model.UsuarioModel usuario =
-                            (br.com.SaldoPlus.Model.UsuarioModel)
-                            session.getAttribute("usuario");
-
-                        if (usuario.getNome() != null &&
-                            !usuario.getNome().isEmpty()) {
-
-                            nomeUsuario = usuario.getNome();
-                        }
-                    }
-
-                    String inicial =
-                        nomeUsuario.substring(0, 1).toUpperCase();
-                %>
-
-                <%= inicial %>
-
-            </div>
+			</nav>
 
 
-            <div class="user-info">
+			<!-- PARTE INFERIOR DA SIDEBAR -->
 
-                <strong>
-                    <%= nomeUsuario %>
-                </strong>
-
-                <%
-                    if (session.getAttribute("usuario") != null) {
-
-                        br.com.SaldoPlus.Model.UsuarioModel usuario =
-                            (br.com.SaldoPlus.Model.UsuarioModel)
-                            session.getAttribute("usuario");
-                %>
-
-                    <span>
-                        <%= usuario.getEmail() %>
-                    </span>
-
-                <%
-                    }
-                %>
-
-                <small>
-                    Logado
-                </small>
-
-            </div>
-
-        </div>
+			<div class="sidebar-bottom">
 
 
-        <!-- AÇÕES DA CONTA -->
+				<!-- USUÁRIO -->
 
-        <div class="sidebar-actions">
+				<div class="user-box">
 
-            <a
-                href="${pageContext.request.contextPath}/ConfiguracaoController?action=abrir">
+					<div class="user-avatar">
 
-                Configurações
+						<%
+						String nomeUsuario = "Usuário";
 
-            </a>
+						if (session.getAttribute("usuario") != null) {
+
+							br.com.SaldoPlus.Model.UsuarioModel usuario = (br.com.SaldoPlus.Model.UsuarioModel) session.getAttribute("usuario");
+
+							if (usuario.getNome() != null && !usuario.getNome().isEmpty()) {
+
+								nomeUsuario = usuario.getNome();
+							}
+						}
+
+						String inicial = nomeUsuario.substring(0, 1).toUpperCase();
+						%>
+
+						<%=inicial%>
+
+					</div>
 
 
-            <a
-                href="${pageContext.request.contextPath}/UsuarioController?action=sair">
+					<div class="user-info">
 
-                Sair
+						<strong> <%=nomeUsuario%>
+						</strong>
 
-            </a>
+						<%
+						if (session.getAttribute("usuario") != null) {
 
-        </div>
+							br.com.SaldoPlus.Model.UsuarioModel usuario = (br.com.SaldoPlus.Model.UsuarioModel) session.getAttribute("usuario");
+						%>
 
-    </div>
+						<span> <%=usuario.getEmail()%>
+						</span>
 
-</aside>
-    <!-- =====================================================
+						<%
+						}
+						%>
+
+						<small> Logado </small>
+
+					</div>
+
+				</div>
+
+
+				<!-- AÇÕES DA CONTA -->
+
+				<div class="sidebar-actions">
+
+					<a
+						href="${pageContext.request.contextPath}/ConfiguracaoController?action=abrir">
+
+						Configurações </a> <a
+						href="${pageContext.request.contextPath}/UsuarioController?action=sair">
+
+						Sair </a>
+
+				</div>
+
+			</div>
+
+		</aside>
+		<!-- =====================================================
          CONTEÚDO PRINCIPAL
          ===================================================== -->
 
-    <main class="main-content">
+		<main class="main-content">
 
 
-        <!-- TOPO -->
+			<!-- TOPO -->
 
-        <header class="topbar">
+			<header class="topbar">
 
-            <div>
+				<div>
 
-                <h2>
-                    Categorias
-                </h2>
+					<h2>Categorias</h2>
 
-                <p>
-                    Organize entradas e saídas.
-                </p>
+					<p>Organize entradas e saídas.</p>
 
-            </div>
+				</div>
 
 
-            <div class="actions">
+				<div class="actions">
 
-                <a href="${pageContext.request.contextPath}/TransferenciaController?action=novo"
-   class="btn-primary">
-    + Nova Movimentação
-</a>
+					<a
+						href="${pageContext.request.contextPath}/TransferenciaController?action=novo"
+						class="btn-primary"> + Nova Movimentação </a>
 
-            </div>
+				</div>
 
-        </header>
+			</header>
 
 
-        <!-- =================================================
+			<!-- =================================================
              CARDS
              ================================================= -->
 
-        <section class="cards">
+			<section class="cards">
 
 
-            <div class="card">
+				<div class="card">
 
-                <p>
-                    Total de Categorias
-                </p>
+					<p>Total de Categorias</p>
 
-                <h3>
-                    <%= totalCategorias %>
-                </h3>
+					<h3>
+						<%=totalCategorias%>
+					</h3>
 
-                <span>
-                    Entrada e saída
-                </span>
+					<span> Entrada e saída </span>
 
-            </div>
+				</div>
 
 
-            <div class="card">
+				<div class="card">
 
-                <p>
-                    Categorias de Entrada
-                </p>
+					<p>Categorias de Entrada</p>
 
-                <h3>
-                    <%= totalEntradas %>
-                </h3>
+					<h3>
+						<%=totalEntradas%>
+					</h3>
 
-                <span class="positive">
-                    Receitas
-                </span>
+					<span class="positive"> Receitas </span>
 
-            </div>
+				</div>
 
 
-            <div class="card">
+				<div class="card">
 
-                <p>
-                    Categorias de Saída
-                </p>
+					<p>Categorias de Saída</p>
 
-                <h3>
-                    <%= totalSaidas %>
-                </h3>
+					<h3>
+						<%=totalSaidas%>
+					</h3>
 
-                <span class="negative">
-                    Despesas
-                </span>
+					<span class="negative"> Despesas </span>
 
-            </div>
+				</div>
 
 
-            <div class="card">
+				<div class="card">
 
-                <p>
-                    Total cadastradas
-                </p>
+					<p>Total cadastradas</p>
 
-                <h3>
-                    <%= totalCategorias %>
-                </h3>
+					<h3>
+						<%=totalCategorias%>
+					</h3>
 
-                <span>
-                    Categorias disponíveis
-                </span>
+					<span> Categorias disponíveis </span>
 
-            </div>
+				</div>
 
 
-        </section>
+			</section>
 
 
-        <!-- =================================================
+			<!-- =================================================
              FORMULÁRIO
              ================================================= -->
 
-        <section class="panel">
+			<section class="panel">
 
-            <div class="panel-header">
+				<div class="panel-header">
 
-                <h3>
-                    Cadastrar Categoria
-                </h3>
+					<h3>Cadastrar Categoria</h3>
 
-            </div>
+				</div>
 
 
-            <form action="<%= request.getContextPath() %>/CategoriaController"
-                  method="post">
+				<form action="<%=request.getContextPath()%>/CategoriaController"
+					method="post">
 
 
-                <input type="hidden"
-                       name="action"
-                       value="adicionar">
+					<input type="hidden" name="action" value="adicionar">
 
 
-                <div class="form-grid">
+					<div class="form-grid">
 
 
-                    <!-- NOME -->
+						<!-- NOME -->
 
-                    <div class="input-group">
+						<div class="input-group">
 
-                        <label for="nomeCategoria">
-                            Nome da categoria
-                        </label>
+							<label for="nomeCategoria"> Nome da categoria </label> <input
+								type="text" id="nomeCategoria" name="nomeCategoria"
+								placeholder="Ex: Alimentação" required>
 
-                        <input
-                            type="text"
-                            id="nomeCategoria"
-                            name="nomeCategoria"
-                            placeholder="Ex: Alimentação"
-                            required>
-
-                    </div>
+						</div>
 
 
-                    <!-- TIPO -->
+						<!-- TIPO -->
 
-                    <div class="input-group">
+						<div class="input-group">
 
-                        <label for="tipoCategoria">
-                            Tipo
-                        </label>
+							<label for="tipoCategoria"> Tipo </label> <select
+								id="tipoCategoria" name="tipoCategoria" required>
 
-                        <select
-                            id="tipoCategoria"
-                            name="tipoCategoria"
-                            required>
+								<option value="Entrada">Entrada</option>
 
-                            <option value="Entrada">
-                                Entrada
-                            </option>
+								<option value="Saída">Saída</option>
 
-                            <option value="Saída">
-                                Saída
-                            </option>
+							</select>
 
-                        </select>
-
-                    </div>
+						</div>
 
 
-                    <!-- DESCRIÇÃO -->
+						<!-- DESCRIÇÃO -->
 
-                    <div class="input-group full">
+						<div class="input-group full">
 
-                        <label for="descCategoria">
-                            Descrição
-                        </label>
+							<label for="descCategoria"> Descrição </label>
 
-                        <textarea
-                            id="descCategoria"
-                            name="descCategoria"
-                            placeholder="Descrição opcional da categoria"></textarea>
+							<textarea id="descCategoria" name="descCategoria"
+								placeholder="Descrição opcional da categoria"></textarea>
 
-                    </div>
+						</div>
 
 
-                </div>
+					</div>
 
 
-                <div class="form-actions">
+					<div class="form-actions">
 
-                    <button
-                        class="btn-primary"
-                        type="submit">
+						<button class="btn-primary" type="submit">Salvar
+							Categoria</button>
 
-                        Salvar Categoria
+					</div>
 
-                    </button>
+				</form>
 
-                </div>
-
-            </form>
-
-        </section>
+			</section>
 
 
-        <!-- =================================================
+			<!-- =================================================
              LISTAS DE CATEGORIAS
              ================================================= -->
 
-        <section class="dashboard-grid">
+			<section class="dashboard-grid">
 
 
-            <!-- ENTRADAS -->
+				<!-- ENTRADAS -->
 
-            <div class="panel">
+				<div class="panel">
 
-                <h3>
-                    Categorias de Entrada
-                </h3>
+					<h3>Categorias de Entrada</h3>
 
 
-                <%
-                    boolean encontrouEntrada = false;
+					<%
+					boolean encontrouEntrada = false;
 
-                    for (CategoriaModel categoria : listaCategorias) {
+					for (CategoriaModel categoria : listaCategorias) {
 
-                        if ("Entrada".equalsIgnoreCase(
-                                categoria.getTipoCategoria())) {
+						if ("Entrada".equalsIgnoreCase(categoria.getTipoCategoria())) {
 
-                            encontrouEntrada = true;
-                %>
+							encontrouEntrada = true;
+					%>
 
-                    <div class="category-row">
+					<div class="category-row">
 
-                        <div>
+						<div>
 
-                            <strong>
-                                <%= categoria.getNomeCategoria() %>
-                            </strong>
+							<strong> <%=categoria.getNomeCategoria()%>
+							</strong>
 
-                            <p>
+							<p>
 
-                                <%
-                                    String descricao =
-                                        categoria.getDescCategoria();
+								<%
+								String descricao = categoria.getDescCategoria();
 
-                                    if (descricao == null ||
-                                        descricao.trim().isEmpty()) {
+								if (descricao == null || descricao.trim().isEmpty()) {
 
-                                        descricao = "Sem descrição";
-                                    }
-                                %>
+									descricao = "Sem descrição";
+								}
+								%>
 
-                                <%= descricao %>
+								<%=descricao%>
 
-                            </p>
+							</p>
 
-                        </div>
+						</div>
 
 
-                        <div style="display:flex; align-items:center; gap:8px;">
+						<div style="display: flex; align-items: center; gap: 8px;">
 
-                            <span class="badge green">
-                                Entrada
-                            </span>
+							<span class="badge green"> Entrada </span>
 
 
-                            <form
-                                action="<%= request.getContextPath() %>/CategoriaController"
-                                method="post"
-                                style="display:inline;">
+							<form action="<%=request.getContextPath()%>/CategoriaController"
+								method="post" style="display: inline;">
 
-                                <input
-                                    type="hidden"
-                                    name="action"
-                                    value="deletar">
+								<input type="hidden" name="action" value="deletar"> <input
+									type="hidden" name="id"
+									value="<%=categoria.getID_Categoria()%>">
 
-                                <input
-                                    type="hidden"
-                                    name="id"
-                                    value="<%= categoria.getID_Categoria() %>">
+								<button type="submit" class="btn-danger"
+									onclick="return confirm('Deseja realmente excluir esta categoria?');">
 
-                                <button
-                                    type="submit"
-                                    class="btn-danger"
-                                    onclick="return confirm('Deseja realmente excluir esta categoria?');">
+									Excluir</button>
 
-                                    Excluir
+							</form>
 
-                                </button>
+						</div>
 
-                            </form>
+					</div>
 
-                        </div>
+					<%
+					}
+					}
 
-                    </div>
+					if (!encontrouEntrada) {
+					%>
 
-                <%
-                        }
-                    }
+					<p style="color: var(--muted); font-size: 11px; padding: 10px 0;">
 
-                    if (!encontrouEntrada) {
-                %>
+						Nenhuma categoria de entrada.</p>
 
-                    <p style="color:var(--muted); font-size:11px; padding:10px 0;">
+					<%
+					}
+					%>
 
-                        Nenhuma categoria de entrada.
 
-                    </p>
+				</div>
 
-                <%
-                    }
-                %>
 
+				<!-- SAÍDAS -->
 
-            </div>
+				<div class="panel">
 
+					<h3>Categorias de Saída</h3>
 
-            <!-- SAÍDAS -->
 
-            <div class="panel">
+					<%
+					boolean encontrouSaida = false;
 
-                <h3>
-                    Categorias de Saída
-                </h3>
+					for (CategoriaModel categoria : listaCategorias) {
 
+						if ("Saída".equalsIgnoreCase(categoria.getTipoCategoria())) {
 
-                <%
-                    boolean encontrouSaida = false;
+							encontrouSaida = true;
+					%>
 
-                    for (CategoriaModel categoria : listaCategorias) {
+					<div class="category-row">
 
-                        if ("Saída".equalsIgnoreCase(
-                                categoria.getTipoCategoria())) {
+						<div>
 
-                            encontrouSaida = true;
-                %>
+							<strong> <%=categoria.getNomeCategoria()%>
+							</strong>
 
-                    <div class="category-row">
+							<p>
 
-                        <div>
+								<%
+								String descricao = categoria.getDescCategoria();
 
-                            <strong>
-                                <%= categoria.getNomeCategoria() %>
-                            </strong>
+								if (descricao == null || descricao.trim().isEmpty()) {
 
-                            <p>
+									descricao = "Sem descrição";
+								}
+								%>
 
-                                <%
-                                    String descricao =
-                                        categoria.getDescCategoria();
+								<%=descricao%>
 
-                                    if (descricao == null ||
-                                        descricao.trim().isEmpty()) {
+							</p>
 
-                                        descricao = "Sem descrição";
-                                    }
-                                %>
+						</div>
 
-                                <%= descricao %>
 
-                            </p>
+						<div style="display: flex; align-items: center; gap: 8px;">
 
-                        </div>
+							<span class="badge red"> Saída </span>
 
 
-                        <div style="display:flex; align-items:center; gap:8px;">
+							<form action="<%=request.getContextPath()%>/CategoriaController"
+								method="post" style="display: inline;">
 
-                            <span class="badge red">
-                                Saída
-                            </span>
+								<input type="hidden" name="action" value="deletar"> <input
+									type="hidden" name="id"
+									value="<%=categoria.getID_Categoria()%>">
 
+								<button type="submit" class="btn-danger"
+									onclick="return confirm('Deseja realmente excluir esta categoria?');">
 
-                            <form
-                                action="<%= request.getContextPath() %>/CategoriaController"
-                                method="post"
-                                style="display:inline;">
+									Excluir</button>
 
-                                <input
-                                    type="hidden"
-                                    name="action"
-                                    value="deletar">
+							</form>
 
-                                <input
-                                    type="hidden"
-                                    name="id"
-                                    value="<%= categoria.getID_Categoria() %>">
+						</div>
 
-                                <button
-                                    type="submit"
-                                    class="btn-danger"
-                                    onclick="return confirm('Deseja realmente excluir esta categoria?');">
+					</div>
 
-                                    Excluir
+					<%
+					}
+					}
 
-                                </button>
+					if (!encontrouSaida) {
+					%>
 
-                            </form>
+					<p style="color: var(--muted); font-size: 11px; padding: 10px 0;">
 
-                        </div>
+						Nenhuma categoria de saída.</p>
 
-                    </div>
+					<%
+					}
+					%>
 
-                <%
-                        }
-                    }
 
-                    if (!encontrouSaida) {
-                %>
+				</div>
 
-                    <p style="color:var(--muted); font-size:11px; padding:10px 0;">
+			</section>
 
-                        Nenhuma categoria de saída.
 
-                    </p>
+		</main>
 
-                <%
-                    }
-                %>
+	</div>
+	<%
+	if (erroCategoria != null || sucessoCategoria != null) {
+	%>
 
+	<div id="modalCategoria">
 
-            </div>
+		<div id="modalCategoriaConteudo">
 
-        </section>
+			<%
+			if (erroCategoria != null) {
+			%>
 
+			<div class="modalCategoriaIcone erroCategoria">!</div>
 
-    </main>
+			<h2>Não foi possível excluir</h2>
 
-</div>
-<%
-    if (erroCategoria != null ||
-        sucessoCategoria != null) {
-%>
+			<p>
+				<%=erroCategoria%>
+			</p>
 
-<div id="modalCategoria">
+			<%
+			} else {
+			%>
 
-    <div id="modalCategoriaConteudo">
+			<div class="modalCategoriaIcone sucessoCategoria">✓</div>
 
-        <%
-            if (erroCategoria != null) {
-        %>
+			<h2>Sucesso</h2>
 
-            <div class="modalCategoriaIcone erroCategoria">
-                !
-            </div>
+			<p>
+				<%=sucessoCategoria%>
+			</p>
 
-            <h2>
-                Não foi possível excluir
-            </h2>
+			<%
+			}
+			%>
 
-            <p>
-                <%= erroCategoria %>
-            </p>
+			<button type="button" onclick="fecharModalCategoria()">OK</button>
 
-        <%
-            } else {
-        %>
+		</div>
 
-            <div class="modalCategoriaIcone sucessoCategoria">
-                ✓
-            </div>
+	</div>
 
-            <h2>
-                Sucesso
-            </h2>
 
-            <p>
-                <%= sucessoCategoria %>
-            </p>
 
-        <%
-            }
-        %>
+	<script>
+		function fecharModalCategoria() {
 
-        <button
-            type="button"
-            onclick="fecharModalCategoria()">
+			const modal = document.getElementById("modalCategoria");
 
-            OK
+			if (modal) {
 
-        </button>
+				modal.remove();
+			}
+		}
+	</script>
 
-    </div>
-
-</div>
-
-<style>
-
-#modalCategoria {
-
-    position: fixed;
-
-    inset: 0;
-
-    background: rgba(0, 0, 0, 0.50);
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    z-index: 999999;
-}
-
-#modalCategoriaConteudo {
-
-    width: 420px;
-
-    max-width: 90%;
-
-    background: white;
-
-    border-radius: 16px;
-
-    padding: 30px;
-
-    text-align: center;
-
-    box-shadow:
-        0 20px 50px rgba(0,0,0,0.25);
-}
-
-#modalCategoriaConteudo h2 {
-
-    margin: 15px 0 10px;
-}
-
-#modalCategoriaConteudo p {
-
-    color: #666;
-
-    font-size: 14px;
-
-    line-height: 1.5;
-
-    margin-bottom: 25px;
-}
-
-#modalCategoriaConteudo button {
-
-    border: none;
-
-    padding: 10px 25px;
-
-    border-radius: 8px;
-
-    background: #2563eb;
-
-    color: white;
-
-    cursor: pointer;
-
-    font-size: 14px;
-}
-
-.modalCategoriaIcone {
-
-    width: 60px;
-
-    height: 60px;
-
-    margin: auto;
-
-    border-radius: 50%;
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    font-size: 28px;
-
-    font-weight: bold;
-}
-
-.erroCategoria {
-
-    background: #fee2e2;
-
-    color: #dc2626;
-}
-
-.sucessoCategoria {
-
-    background: #dcfce7;
-
-    color: #16a34a;
-}
-
-</style>
-
-<script>
-
-function fecharModalCategoria() {
-
-    const modal =
-        document.getElementById(
-            "modalCategoria"
-        );
-
-    if (modal) {
-
-        modal.remove();
-    }
-}
-
-</script>
-
-<%
-    }
-%>
+	<%
+	}
+	%>
 
 </body>
 

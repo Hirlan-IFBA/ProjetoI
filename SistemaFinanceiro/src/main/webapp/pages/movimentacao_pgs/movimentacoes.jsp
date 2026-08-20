@@ -1,11 +1,11 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
-pageEncoding="UTF-8"%>
+	pageEncoding="UTF-8"%>
 
-<%@ page import="java.util.ArrayList" %>
-<%@ page import="br.com.SaldoPlus.Model.TransferenciaModel" %>
-<%@ page import="br.com.SaldoPlus.Model.ContaFinanceiraModel" %>
-<%@ page import="br.com.SaldoPlus.Model.CategoriaModel" %>
-<%@ page import="br.com.SaldoPlus.Model.UsuarioModel" %>
+<%@ page import="java.util.ArrayList"%>
+<%@ page import="br.com.SaldoPlus.Model.TransferenciaModel"%>
+<%@ page import="br.com.SaldoPlus.Model.ContaFinanceiraModel"%>
+<%@ page import="br.com.SaldoPlus.Model.CategoriaModel"%>
+<%@ page import="br.com.SaldoPlus.Model.UsuarioModel"%>
 
 <%
 ArrayList<TransferenciaModel> listaTransferencias =
@@ -44,77 +44,66 @@ if (listaCategorias == null) {
 
 <meta charset="UTF-8">
 
-<meta name="viewport"
-      content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>Saldo+ | Movimentações</title>
 
 <link rel="stylesheet"
-      href="${pageContext.request.contextPath}/pages/dashboard_pgs/style.css">
+	href="${pageContext.request.contextPath}/pages/dashboard_pgs/style.css">
 
 </head>
 
 <body>
 
-<div class="app">
+	<div class="app">
 
-<!-- =====================================================
+		<!-- =====================================================
      MENU LATERAL
      ===================================================== -->
 
-<aside class="sidebar">
+		<aside class="sidebar">
 
-    <div class="logo">
+			<div class="logo">
 
-        <h1>
-            Saldo<span>+</span>
-        </h1>
+				<h1>
+					Saldo<span>+</span>
+				</h1>
 
-        <p>Controle financeiro</p>
+				<p>Controle financeiro</p>
 
-    </div>
-
-
-    <!-- MENU PRINCIPAL -->
-
-    <nav class="menu">
-
-        <a href="${pageContext.request.contextPath}/DashboardController">
-            Dashboard
-        </a>
-
-        <a href="${pageContext.request.contextPath}/TransferenciaController?action=listar"
-           class="active">
-            Movimentações
-        </a>
-
-        <a href="${pageContext.request.contextPath}/ContaFinanceiraController?action=listar">
-            Contas
-        </a>
-
-        <a href="${pageContext.request.contextPath}/CategoriaController?action=listar">
-            Categorias
-        </a>
-
-        <a href="${pageContext.request.contextPath}/TransferenciaController?action=previsao">
-            Previsão
-        </a>
-
-    </nav>
+			</div>
 
 
-    <!-- PARTE INFERIOR DA SIDEBAR -->
+			<!-- MENU PRINCIPAL -->
 
-    <div class="sidebar-bottom">
+			<nav class="menu">
+
+				<a href="${pageContext.request.contextPath}/DashboardController">
+					Dashboard </a> <a
+					href="${pageContext.request.contextPath}/TransferenciaController?action=listar"
+					class="active"> Movimentações </a> <a
+					href="${pageContext.request.contextPath}/ContaFinanceiraController?action=listar">
+					Contas </a> <a
+					href="${pageContext.request.contextPath}/CategoriaController?action=listar">
+					Categorias </a> <a
+					href="${pageContext.request.contextPath}/TransferenciaController?action=previsao">
+					Previsão </a>
+
+			</nav>
 
 
-        <!-- USUÁRIO -->
+			<!-- PARTE INFERIOR DA SIDEBAR -->
 
-        <div class="user-box">
+			<div class="sidebar-bottom">
 
-            <div class="user-avatar">
 
-                <%
+				<!-- USUÁRIO -->
+
+				<div class="user-box">
+
+					<div class="user-avatar">
+
+						<%
                     String iniciais = "U";
 
                     if (usuario != null &&
@@ -128,225 +117,180 @@ if (listaCategorias == null) {
                     }
                 %>
 
-                <%= iniciais %>
+						<%= iniciais %>
 
-            </div>
+					</div>
 
 
-            <div class="user-info">
+					<div class="user-info">
 
-                <strong>
-                    <%= usuario != null
+						<strong> <%= usuario != null
                         ? usuario.getNome()
                         : "Usuário" %>
-                </strong>
-
-                <span>
-                    <%= usuario != null
+						</strong> <span> <%= usuario != null
                         ? usuario.getEmail()
                         : "" %>
-                </span>
+						</span> <small> Logado </small>
 
-                <small>
-                    Logado
-                </small>
+					</div>
 
-            </div>
-
-        </div>
+				</div>
 
 
-        <!-- AÇÕES DA CONTA -->
+				<!-- AÇÕES DA CONTA -->
 
-        <div class="sidebar-actions">
+				<div class="sidebar-actions">
 
-            <a href="${pageContext.request.contextPath}/ConfiguracaoController?action=abrir">
-                 Configurações
-            </a>
+					<a
+						href="${pageContext.request.contextPath}/ConfiguracaoController?action=abrir">
+						Configurações </a> <a
+						href="${pageContext.request.contextPath}/UsuarioController?action=sair">
+						Sair </a>
 
-            <a href="${pageContext.request.contextPath}/UsuarioController?action=sair">
-                Sair
-            </a>
+				</div>
 
-        </div>
+			</div>
 
-    </div>
+		</aside>
 
-</aside>
-
-<!-- =====================================================
+		<!-- =====================================================
      CONTEÚDO PRINCIPAL
      ===================================================== -->
 
-<main class="main-content">
+		<main class="main-content">
 
 
-    <!-- TOPO -->
+			<!-- TOPO -->
 
-    <header class="topbar">
+			<header class="topbar">
 
-        <div>
+				<div>
 
-            <h2>
-                Movimentações
-            </h2>
+					<h2>Movimentações</h2>
 
-            <p>
-                Consulte os lançamentos cadastrados.
-            </p>
+					<p>Consulte os lançamentos cadastrados.</p>
 
-        </div>
+				</div>
 
 
-        <div class="actions">
+				<div class="actions">
 
-    <button
-        type="button"
-        class="btn-secondary"
-        onclick="exportarExcel()">
-
-        Exportar Excel
-
-    </button>
+					<button type="button" class="btn-secondary"
+						onclick="exportarExcel()">Exportar Excel</button>
 
 
-    <a
-        href="${pageContext.request.contextPath}/TransferenciaController?action=novo"
-        class="btn-primary">
+					<a
+						href="${pageContext.request.contextPath}/TransferenciaController?action=novo"
+						class="btn-primary"> + Nova Movimentação </a>
 
-        + Nova Movimentação
+				</div>
 
-    </a>
-
-</div>
-
-    </header>
+			</header>
 
 
-    <!-- =================================================
+			<!-- =================================================
          FILTROS
          ================================================= -->
 
-    <section class="panel">
+			<section class="panel">
 
-    <div class="panel-header">
+				<div class="panel-header">
 
-        <h3>
-            Filtros
-        </h3>
+					<h3>Filtros</h3>
 
-    </div>
+				</div>
 
 
-    <form
-        id="formFiltros"
-        action="${pageContext.request.contextPath}/TransferenciaController"
-        method="get">
+				<form id="formFiltros"
+					action="${pageContext.request.contextPath}/TransferenciaController"
+					method="get">
 
-        <input
-            type="hidden"
-            name="action"
-            value="filtro">
+					<input type="hidden" name="action" value="filtro">
 
 
-        <div class="filters">
+					<div class="filters">
 
-    <!-- CONTA -->
-    <select name="idConta">
-        <option value="">Todas as contas</option>
+						<!-- CONTA -->
+						<select name="idConta">
+							<option value="">Todas as contas</option>
 
-        <%
+							<%
             String filtroConta =
                 (String) request.getAttribute("filtroConta");
 
             for (ContaFinanceiraModel conta : listaContas) {
         %>
 
-            <option
-                value="<%= conta.getID_ContaFinanceira() %>"
-                <%= String.valueOf(
+							<option value="<%= conta.getID_ContaFinanceira() %>"
+								<%= String.valueOf(
                         conta.getID_ContaFinanceira()
                    ).equals(filtroConta)
                         ? "selected"
                         : "" %>>
 
-                <%= conta.getNomeConta() %>
+								<%= conta.getNomeConta() %>
 
-            </option>
+							</option>
 
-        <%
+							<%
             }
         %>
-    </select>
+						</select>
 
 
-    <!-- TIPO -->
-    <select name="tipo">
-        <option value="">Todos os tipos</option>
+						<!-- TIPO -->
+						<select name="tipo">
+							<option value="">Todos os tipos</option>
 
-        <option
-            value="Entrada"
-            <%= "Entrada".equals(
+							<option value="Entrada"
+								<%= "Entrada".equals(
                     request.getAttribute("filtroTipo"))
                     ? "selected"
                     : "" %>>
-            Entrada
-        </option>
+								Entrada</option>
 
-        <option
-            value="Saida"
-            <%= "Saida".equals(
+							<option value="Saida"
+								<%= "Saida".equals(
                     request.getAttribute("filtroTipo"))
                     ? "selected"
                     : "" %>>
-            Saída
-        </option>
-    </select>
+								Saída</option>
+						</select>
 
 
-    <!-- STATUS -->
-    <select name="status">
-        <option value="">Todos os status</option>
+						<!-- STATUS -->
+						<select name="status">
+							<option value="">Todos os status</option>
 
-        <option
-            value="Na Conta"
-            <%= "Na Conta".equals(
+							<option value="Na Conta"
+								<%= "Na Conta".equals(
                     request.getAttribute("filtroStatus"))
                     ? "selected"
                     : "" %>>
-            Na Conta
-        </option>
+								Na Conta</option>
 
-        <option
-            value="Previsto"
-            <%= "Previsto".equals(
+							<option value="Previsto"
+								<%= "Previsto".equals(
                     request.getAttribute("filtroStatus"))
                     ? "selected"
                     : "" %>>
-            Previsto
-        </option>
+								Previsto</option>
 
-        <option
-            value="Cancelado"
-            <%= "Cancelado".equals(
+							<option value="Cancelado"
+								<%= "Cancelado".equals(
                     request.getAttribute("filtroStatus"))
                     ? "selected"
                     : "" %>>
-            Cancelado
-        </option>
-    </select>
+								Cancelado</option>
+						</select>
 
 
-    <!-- CATEGORIA -->
-    <select
-        name="categoriaId"
-        id="filtroCategoria">
+						<!-- CATEGORIA -->
+						<select name="categoriaId" id="filtroCategoria">
 
-        <option value="">
-            Todas as categorias
-        </option>
+							<option value="">Todas as categorias</option>
 
-        <%
+							<%
             String filtroCategoria =
                 (String) request.getAttribute(
                     "filtroCategoria"
@@ -356,83 +300,67 @@ if (listaCategorias == null) {
                     listaCategorias) {
         %>
 
-            <option
-                value="<%= categoria.getID_Categoria() %>"
-                data-tipo="<%= categoria.getTipoCategoria() %>"
-                <%= String.valueOf(
+							<option value="<%= categoria.getID_Categoria() %>"
+								data-tipo="<%= categoria.getTipoCategoria() %>"
+								<%= String.valueOf(
                         categoria.getID_Categoria()
                    ).equals(filtroCategoria)
                         ? "selected"
                         : "" %>>
 
-                <%= categoria.getNomeCategoria() %>
+								<%= categoria.getNomeCategoria() %>
 
-            </option>
+							</option>
 
-        <%
+							<%
             }
         %>
 
-    </select>
+						</select>
 
-	<!-- PERÍODO -->
+						<!-- PERÍODO -->
 
-    <div class="periodo-filtro">
+						<div class="periodo-filtro">
 
-    <label for="mesInicio">
-        
-    </label>
-
-    <input
-        type="month"
-        id="mesInicio"
-        name="mesInicio"
-        value="<%= request.getAttribute("filtroMesInicio") != null
+							<label for="mesInicio"> </label> <input type="month"
+								id="mesInicio" name="mesInicio"
+								value="<%= request.getAttribute("filtroMesInicio") != null
                 ? request.getAttribute("filtroMesInicio")
                 : "" %>">
 
-    <span>
-        até
-    </span>
-
-    <input
-        type="month"
-        id="mesFim"
-        name="mesFim"
-        value="<%= request.getAttribute("filtroMesFim") != null
+							<span> até </span> <input type="month" id="mesFim" name="mesFim"
+								value="<%= request.getAttribute("filtroMesFim") != null
                 ? request.getAttribute("filtroMesFim")
                 : "" %>">
 
-</div>
-	
-</div>
+						</div>
+
+					</div>
 
 
-<!-- =================================================
+					<!-- =================================================
      PERÍODO
      ================================================= -->
 
 
-    </form>
+				</form>
 
-</section>
+			</section>
 
-    <!-- =================================================
+			<!-- =================================================
          CARDS
          ================================================= -->
 
-    <section class="cards">
+			<section class="cards">
 
 
-        <div class="card">
+				<div class="card">
 
-            <p>
-                Entradas
-            </p>
+					<p>Entradas</p>
 
-            <h3 class="positive">
+					<h3 class="positive">
 
-                <%
+						<%
                     double totalEntradas = 0;
 
                     for (TransferenciaModel transferencia :
@@ -447,27 +375,24 @@ if (listaCategorias == null) {
                     }
                 %>
 
-                R$ <%= String.format("%.2f", totalEntradas)
+						R$
+						<%= String.format("%.2f", totalEntradas)
                         .replace(".", ",") %>
 
-            </h3>
+					</h3>
 
-            <span>
-                Total cadastrado
-            </span>
+					<span> Total cadastrado </span>
 
-        </div>
+				</div>
 
 
-        <div class="card">
+				<div class="card">
 
-            <p>
-                Saídas
-            </p>
+					<p>Saídas</p>
 
-            <h3 class="negative">
+					<h3 class="negative">
 
-                <%
+						<%
                     double totalSaidas = 0;
 
                     for (TransferenciaModel transferencia :
@@ -485,27 +410,24 @@ if (listaCategorias == null) {
                     }
                 %>
 
-                R$ <%= String.format("%.2f", totalSaidas)
+						R$
+						<%= String.format("%.2f", totalSaidas)
                         .replace(".", ",") %>
 
-            </h3>
+					</h3>
 
-            <span>
-                Total cadastrado
-            </span>
+					<span> Total cadastrado </span>
 
-        </div>
+				</div>
 
 
-        <div class="card">
+				<div class="card">
 
-            <p>
-                Recorrentes
-            </p>
+					<p>Recorrentes</p>
 
-            <h3 class="warning">
+					<h3 class="warning">
 
-                <%
+						<%
                     int totalRecorrentes = 0;
 
                     for (TransferenciaModel transferencia :
@@ -517,106 +439,80 @@ if (listaCategorias == null) {
                     }
                 %>
 
-                <%= totalRecorrentes %>
+						<%= totalRecorrentes %>
 
-            </h3>
+					</h3>
 
-            <span>
-                Movimentações recorrentes
-            </span>
+					<span> Movimentações recorrentes </span>
 
-        </div>
+				</div>
 
 
-        <div class="card">
+				<div class="card">
 
-            <p>
-                Movimentações
-            </p>
+					<p>Movimentações</p>
 
-            <h3>
+					<h3>
 
-                <%= listaTransferencias.size() %>
+						<%= listaTransferencias.size() %>
 
-            </h3>
+					</h3>
 
-            <span>
-                Registros cadastrados
-            </span>
+					<span> Registros cadastrados </span>
 
-        </div>
+				</div>
 
-    </section>
+			</section>
 
 
-    <!-- =================================================
+			<!-- =================================================
          TABELA
          ================================================= -->
 
-    <section class="panel">
+			<section class="panel">
 
-        <div class="panel-header">
+				<div class="panel-header">
 
-            <h3>
-                Movimentações Cadastradas
-            </h3>
+					<h3>Movimentações Cadastradas</h3>
 
-        </div>
+				</div>
 
 
-        <div class="table-wrapper">
+				<div class="table-wrapper">
 
-            <table>
+					<table>
 
-                <thead>
+						<thead>
 
-                    <tr>
+							<tr>
 
-                        <th>
-                            Descrição
-                        </th>
+								<th>Descrição</th>
 
-                        <th>
-                            Tipo
-                        </th>
+								<th>Tipo</th>
 
-                        <th>
-                            Conta
-                        </th>
+								<th>Conta</th>
 
-                        <th>
-                            Categoria
-                        </th>
+								<th>Categoria</th>
 
-                        <th>
-                            Data
-                        </th>
+								<th>Data</th>
 
-                        <th>
-                            Status
-                        </th>
+								<th>Status</th>
 
-                        <th>
-                            Recorrente
-                        </th>
+								<th>Recorrente</th>
 
-                        <th>
-                            Valor
-                        </th>
+								<th>Valor</th>
 
-                        <th>
-                            Ações
-                        </th>
+								<th>Ações</th>
 
-                    </tr>
+							</tr>
 
-                </thead>
+						</thead>
 
 
-                <tbody>
+						<tbody>
 
 
-                <%
+							<%
                     for (TransferenciaModel transferencia :
                          listaTransferencias) {
 
@@ -675,16 +571,12 @@ if (listaCategorias == null) {
                 %>
 
 
-                    <tr>
+							<tr>
 
 
-                        <!-- DESCRIÇÃO -->
+								<!-- DESCRIÇÃO -->
 
-                        <td>
-
-                            <strong>
-
-                                <%= transferencia.getDescTransferencia()
+								<td><strong> <%= transferencia.getDescTransferencia()
                                     != null &&
                                    !transferencia.getDescTransferencia().isEmpty()
                                    ?
@@ -693,52 +585,33 @@ if (listaCategorias == null) {
                                    "Sem descrição"
                                 %>
 
-                            </strong>
-
-                        </td>
+								</strong></td>
 
 
-                        <!-- TIPO -->
+								<!-- TIPO -->
 
-                        <td>
-
-                            <%= transferencia.getTipoTransferencia() %>
-
-                        </td>
+								<td><%= transferencia.getTipoTransferencia() %></td>
 
 
-                        <!-- CONTA -->
+								<!-- CONTA -->
 
-                        <td>
-
-                            <%= nomeConta %>
-
-                        </td>
+								<td><%= nomeConta %></td>
 
 
-                        <!-- CATEGORIA -->
+								<!-- CATEGORIA -->
 
-                        <td>
-
-                            <%= nomeCategoria %>
-
-                        </td>
+								<td><%= nomeCategoria %></td>
 
 
-                        <!-- DATA -->
+								<!-- DATA -->
 
-                        <td>
-
-                            <%= transferencia.getDataTransferencia() %>
-
-                        </td>
+								<td><%= transferencia.getDataTransferencia() %></td>
 
 
-                        <!-- STATUS -->
+								<!-- STATUS -->
 
-                        <td>
-
-                            <%
+								<td>
+									<%
                                 String classeStatus =
                                     "Previsto".equalsIgnoreCase(
                                         transferencia.getStatusTransferencia())
@@ -752,105 +625,65 @@ if (listaCategorias == null) {
                                         transferencia.getStatusTransferencia())
                                     ? "cancelado"
                                     : "";
-                            %>
+                            %> <span class="status <%= classeStatus %>">
 
-                            <span class="status <%= classeStatus %>">
+										<%= transferencia.getStatusTransferencia() %>
 
-                                <%= transferencia.getStatusTransferencia() %>
+								</span>
 
-                            </span>
-
-                        </td>
+								</td>
 
 
-                        <!-- RECORRÊNCIA -->
+								<!-- RECORRÊNCIA -->
 
-                        <td>
-
-                            <%
+								<td>
+									<%
                                 if (transferencia.isRecorrente()) {
-                            %>
-
-                                <span class="badge green">
-                                    Sim
-                                </span>
-
-                            <%
+                            %> <span class="badge green"> Sim </span> <%
                                 } else {
-                            %>
-
-                                <span class="badge blue">
-                                    Não
-                                </span>
-
-                            <%
+                            %> <span class="badge blue"> Não </span> <%
                                 }
                             %>
 
-                        </td>
+								</td>
 
 
-                        <!-- VALOR -->
+								<!-- VALOR -->
 
-                        <td class="<%= classeValor %>">
-
-                            <%= sinal %>
-                            R$
-                            <%= String.format(
+								<td class="<%= classeValor %>"><%= sinal %> R$ <%= String.format(
                                     "%.2f",
                                     transferencia.getValorTransferencia()
                                 ).replace(".", ",")
-                            %>
-
-                        </td>
+                            %></td>
 
 
-                        <!-- AÇÕES -->
+								<!-- AÇÕES -->
 
-                        <td>
-
-                            <a
-                                href="${pageContext.request.contextPath}/TransferenciaController?action=editar&id=<%= transferencia.getID_Transferencia() %>"
-                                class="btn-secondary">
-
-                                Editar
-
-                            </a>
+								<td><a
+									href="${pageContext.request.contextPath}/TransferenciaController?action=editar&id=<%= transferencia.getID_Transferencia() %>"
+									class="btn-secondary"> Editar </a>
 
 
-                            <form
-                                action="${pageContext.request.contextPath}/TransferenciaController"
-                                method="post"
-                                style="display:inline;">
+									<form
+										action="${pageContext.request.contextPath}/TransferenciaController"
+										method="post" style="display: inline;">
 
-                                <input
-                                    type="hidden"
-                                    name="action"
-                                    value="deletar">
+										<input type="hidden" name="action" value="deletar"> <input
+											type="hidden" name="id"
+											value="<%= transferencia.getID_Transferencia() %>">
 
-                                <input
-                                    type="hidden"
-                                    name="id"
-                                    value="<%= transferencia.getID_Transferencia() %>">
+										<button type="submit" class="btn-danger"
+											onclick="return confirm('Deseja realmente excluir esta movimentação?');">
 
-                                <button
-                                    type="submit"
-                                    class="btn-danger"
-                                    onclick="return confirm('Deseja realmente excluir esta movimentação?');">
+											Excluir</button>
 
-                                    Excluir
-
-                                </button>
-
-                            </form>
-
-                        </td>
+									</form></td>
 
 
-                    </tr>
+							</tr>
 
 
-                <%
+							<%
                     }
 
 
@@ -858,358 +691,273 @@ if (listaCategorias == null) {
                 %>
 
 
-                    <tr>
+							<tr>
 
-                        <td
-                            colspan="9"
-                            style="text-align:center; color:var(--muted); padding:20px;">
+								<td colspan="9"
+									style="text-align: center; color: var(--muted); padding: 20px;">
 
-                            Nenhuma movimentação encontrada.
+									Nenhuma movimentação encontrada.</td>
 
-                        </td>
-
-                    </tr>
+							</tr>
 
 
-                <%
+							<%
                     }
                 %>
 
 
-                </tbody>
+						</tbody>
 
-            </table>
+					</table>
 
-        </div>
+				</div>
 
-    </section>
+			</section>
 
 
-</main>
+		</main>
 
-</div>
+	</div>
 
 
-<script>
+	<script>
+		document
+				.addEventListener(
+						"DOMContentLoaded",
+						function() {
 
-document.addEventListener("DOMContentLoaded", function () {
+							const form = document.getElementById("formFiltros");
 
-    const form =
-        document.getElementById("formFiltros");
+							if (!form) {
+								console
+										.error("formFiltros não foi encontrado.");
+								return;
+							}
 
-    if (!form) {
-        console.error(
-            "formFiltros não foi encontrado."
-        );
-        return;
-    }
+							const filtroTipo = form
+									.querySelector('select[name="tipo"]');
 
+							const filtroCategoria = document
+									.getElementById("filtroCategoria");
 
-    const filtroTipo =
-        form.querySelector(
-            'select[name="tipo"]'
-        );
+							const mesInicio = document
+									.getElementById("mesInicio");
 
-    const filtroCategoria =
-        document.getElementById(
-            "filtroCategoria"
-        );
+							const mesFim = document.getElementById("mesFim");
 
-    const mesInicio =
-        document.getElementById(
-            "mesInicio"
-        );
+							/*
+							 * =====================================================
+							 * APLICAR FILTRO
+							 * =====================================================
+							 */
 
-    const mesFim =
-        document.getElementById(
-            "mesFim"
-        );
+							function aplicarFiltro() {
 
+								form.submit();
+							}
 
-    /*
-     * =====================================================
-     * APLICAR FILTRO
-     * =====================================================
-     */
+							/*
+							 * =====================================================
+							 * FILTRAR CATEGORIAS PELO TIPO
+							 * =====================================================
+							 */
 
-    function aplicarFiltro() {
+							function atualizarCategorias() {
 
-        form.submit();
-    }
+								const tipo = filtroTipo.value;
 
+								for (let i = 0; i < filtroCategoria.options.length; i++) {
 
-    /*
-     * =====================================================
-     * FILTRAR CATEGORIAS PELO TIPO
-     * =====================================================
-     */
+									const option = filtroCategoria.options[i];
 
-    function atualizarCategorias() {
+									/*
+									 * Todas as categorias
+									 */
 
-        const tipo =
-            filtroTipo.value;
+									if (option.value === "") {
 
+										option.hidden = false;
 
-        for (
-            let i = 0;
-            i < filtroCategoria.options.length;
-            i++
-        ) {
+										continue;
+									}
 
-            const option =
-                filtroCategoria.options[i];
+									const tipoCategoria = option.dataset.tipo;
 
+									/*
+									 * Nenhum tipo selecionado
+									 */
 
-            /*
-             * Todas as categorias
-             */
+									if (!tipo) {
 
-            if (option.value === "") {
+										option.hidden = false;
 
-                option.hidden = false;
+										continue;
+									}
 
-                continue;
-            }
+									/*
+									 * Entrada
+									 */
 
+									if (tipo === "Entrada") {
 
-            const tipoCategoria =
-                option.dataset.tipo;
+										option.hidden = tipoCategoria !== "Entrada";
+									}
 
+									/*
+									 * Saída
+									 */
 
-            /*
-             * Nenhum tipo selecionado
-             */
+									else if (tipo === "Saida") {
 
-            if (!tipo) {
+										option.hidden = tipoCategoria !== "Saida"
+												&& tipoCategoria !== "Saída";
+									}
+								}
 
-                option.hidden = false;
+								/*
+								 * Se a categoria selecionada
+								 * ficou incompatível, limpa.
+								 */
 
-                continue;
-            }
+								const selecionada = filtroCategoria.options[filtroCategoria.selectedIndex];
 
+								if (selecionada && selecionada.hidden) {
 
-            /*
-             * Entrada
-             */
+									filtroCategoria.value = "";
+								}
+							}
 
-            if (tipo === "Entrada") {
+							/*
+							 * =====================================================
+							 * TODOS OS SELECTS
+							 * =====================================================
+							 */
 
-                option.hidden =
-                    tipoCategoria !== "Entrada";
-            }
+							const selects = form.querySelectorAll("select");
 
+							selects.forEach(function(select) {
 
-            /*
-             * Saída
-             */
+								select.addEventListener("change", function() {
 
-            else if (tipo === "Saida") {
+									if (select.name === "tipo") {
 
-                option.hidden =
-                    tipoCategoria !== "Saida"
-                    && tipoCategoria !== "Saída";
-            }
-        }
+										atualizarCategorias();
+									}
 
+									aplicarFiltro();
+								});
 
-        /*
-         * Se a categoria selecionada
-         * ficou incompatível, limpa.
-         */
+							});
 
-        const selecionada =
-            filtroCategoria.options[
-                filtroCategoria.selectedIndex
-            ];
+							/*
+							 * =====================================================
+							 * MÊS INICIAL
+							 * =====================================================
+							 */
 
+							mesInicio
+									.addEventListener(
+											"change",
+											function() {
 
-        if (
-            selecionada &&
-            selecionada.hidden
-        ) {
+												if (!mesInicio.value) {
+													return;
+												}
 
-            filtroCategoria.value = "";
-        }
-    }
+												/*
+												 * Se existe mês final,
+												 * ele não pode ser anterior.
+												 */
 
+												if (mesFim.value
+														&& mesFim.value < mesInicio.value) {
 
-    /*
-     * =====================================================
-     * TODOS OS SELECTS
-     * =====================================================
-     */
+													alert("O mês final não pode ser anterior ao mês inicial.");
 
-    const selects =
-        form.querySelectorAll(
-            "select"
-        );
+													mesFim.value = "";
 
+													return;
+												}
 
-    selects.forEach(function (select) {
+												aplicarFiltro();
+											});
 
-        select.addEventListener(
-            "change",
-            function () {
+							/*
+							 * =====================================================
+							 * MÊS FINAL
+							 * =====================================================
+							 */
 
-                if (
-                    select.name === "tipo"
-                ) {
+							mesFim
+									.addEventListener(
+											"change",
+											function() {
 
-                    atualizarCategorias();
-                }
+												/*
+												 * Não permite selecionar o final
+												 * sem informar o início.
+												 */
 
+												if (!mesInicio.value) {
 
-                aplicarFiltro();
-            }
-        );
+													alert("Selecione primeiro o mês inicial.");
 
-    });
+													mesFim.value = "";
 
+													mesInicio.focus();
 
-    /*
-     * =====================================================
-     * MÊS INICIAL
-     * =====================================================
-     */
+													return;
+												}
 
-    mesInicio.addEventListener(
-        "change",
-        function () {
+												/*
+												 * Verifica a ordem.
+												 */
 
-            if (!mesInicio.value) {
-                return;
-            }
+												if (mesFim.value < mesInicio.value) {
 
+													alert("O mês final não pode ser anterior ao mês inicial.");
 
-            /*
-             * Se existe mês final,
-             * ele não pode ser anterior.
-             */
+													mesFim.value = "";
 
-            if (
-                mesFim.value &&
-                mesFim.value < mesInicio.value
-            ) {
+													return;
+												}
 
-                alert(
-                    "O mês final não pode ser anterior ao mês inicial."
-                );
+												aplicarFiltro();
+											});
 
-                mesFim.value = "";
+							/*
+							 * =====================================================
+							 * INICIALIZAÇÃO
+							 * =====================================================
+							 */
 
-                return;
-            }
+							atualizarCategorias();
 
+						});
+	</script>
 
-            aplicarFiltro();
-        }
-    );
+	<script>
+		function exportarExcel() {
 
+			const form = document.getElementById("formFiltros");
 
-    /*
-     * =====================================================
-     * MÊS FINAL
-     * =====================================================
-     */
+			if (!form) {
 
-    mesFim.addEventListener(
-        "change",
-        function () {
+				alert("Não foi possível localizar os filtros.");
 
-            /*
-             * Não permite selecionar o final
-             * sem informar o início.
-             */
+				return;
+			}
 
-            if (!mesInicio.value) {
+			const parametros = new URLSearchParams(new FormData(form));
 
-                alert(
-                    "Selecione primeiro o mês inicial."
-                );
+			parametros.set("action", "relatorioExcel");
 
-                mesFim.value = "";
+			const url = "${pageContext.request.contextPath}"
+					+ "/TransferenciaController?" + parametros.toString();
 
-                mesInicio.focus();
-
-                return;
-            }
-
-
-            /*
-             * Verifica a ordem.
-             */
-
-            if (
-                mesFim.value < mesInicio.value
-            ) {
-
-                alert(
-                    "O mês final não pode ser anterior ao mês inicial."
-                );
-
-                mesFim.value = "";
-
-                return;
-            }
-
-
-            aplicarFiltro();
-        }
-    );
-
-
-    /*
-     * =====================================================
-     * INICIALIZAÇÃO
-     * =====================================================
-     */
-
-    atualizarCategorias();
-
-});
-
-</script>
-
-<script>
-
-function exportarExcel() {
-
-    const form =
-        document.getElementById("formFiltros");
-
-    if (!form) {
-
-        alert(
-            "Não foi possível localizar os filtros."
-        );
-
-        return;
-    }
-
-
-    const parametros =
-        new URLSearchParams(
-            new FormData(form)
-        );
-
-
-    parametros.set(
-        "action",
-        "relatorioExcel"
-    );
-
-
-    const url =
-        "${pageContext.request.contextPath}"
-        + "/TransferenciaController?"
-        + parametros.toString();
-
-
-    window.location.href =
-        url;
-}
-
-</script>
+			window.location.href = url;
+		}
+	</script>
 
 </body>
 

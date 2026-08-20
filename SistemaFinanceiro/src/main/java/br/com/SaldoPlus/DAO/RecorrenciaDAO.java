@@ -10,252 +10,156 @@ import br.com.SaldoPlus.Model.RecorrenciaModel;
 
 public class RecorrenciaDAO {
 
-    private Connection conexao = null;
-    private PreparedStatement pstmt = null;
-    private ResultSet rs = null;
+	private Connection conexao = null;
+	private PreparedStatement pstmt = null;
+	private ResultSet rs = null;
 
-    /*
-     * =========================================================
-     * CADASTRAR RECORRÊNCIA
-     *
-     * Retorna o ID gerado pelo MySQL.
-     * =========================================================
-     */
 
-    public int cadastrar(RecorrenciaModel recorrencia) {
+	public int cadastrar(RecorrenciaModel recorrencia) {
 
-        String sql =
-                "INSERT INTO recorrencia "
-                + "(frequencia, data_inicio, data_fim, repeticoes, valor_atual) "
-                + "VALUES (?, ?, ?, ?, ?)";
+		String sql = "INSERT INTO recorrencia (frequencia, data_inicio, data_fim, repeticoes, valor_atual) "
+				+ "VALUES (?, ?, ?, ?, ?)";
 
-        try {
+		try {
 
-            conexao = Conexao.getConnection();
+			conexao = Conexao.getConnection();
 
-            pstmt = conexao.prepareStatement(
-                    sql,
-                    java.sql.Statement.RETURN_GENERATED_KEYS
-            );
+			pstmt = conexao.prepareStatement(sql, java.sql.Statement.RETURN_GENERATED_KEYS);
 
-            pstmt.setString(
-                    1,
-                    recorrencia.getFrequencia()
-            );
+			pstmt.setString(1, recorrencia.getFrequencia());
 
-            pstmt.setString(
-                    2,
-                    recorrencia.getDataInicio()
-            );
+			pstmt.setString(2, recorrencia.getDataInicio());
 
-            if (recorrencia.getDataFim() != null
-                    && !recorrencia.getDataFim().isEmpty()) {
+			if (recorrencia.getDataFim() != null && !recorrencia.getDataFim().isEmpty()) {
 
-                pstmt.setString(
-                        3,
-                        recorrencia.getDataFim()
-                );
+				pstmt.setString(3, recorrencia.getDataFim());
 
-            } else {
+			} else {
 
-                pstmt.setNull(
-                        3,
-                        java.sql.Types.VARCHAR
-                );
-            }
+				pstmt.setNull(3, java.sql.Types.VARCHAR);
+			}
 
-            pstmt.setInt(
-                    4,
-                    recorrencia.getRepeticoes()
-            );
+			pstmt.setInt(4, recorrencia.getRepeticoes());
 
-            pstmt.setDouble(
-                    5,
-                    recorrencia.getValorAtual()
-            );
+			pstmt.setDouble(5, recorrencia.getValorAtual());
 
-            pstmt.executeUpdate();
+			pstmt.executeUpdate();
 
-            rs = pstmt.getGeneratedKeys();
+			rs = pstmt.getGeneratedKeys();
 
-            if (rs.next()) {
-                return rs.getInt(1);
-            }
+			if (rs.next()) {
+				return rs.getInt(1);
+			}
 
-        } catch (SQLException e) {
+		} catch (SQLException e) {
 
-            e.printStackTrace();
+			e.printStackTrace();
 
-        } finally {
+		} finally {
 
-            Conexao.closeConnection(
-                    conexao,
-                    pstmt,
-                    rs
-            );
-        }
+			Conexao.closeConnection(conexao, pstmt, rs);
+		}
 
-        return 0;
-    }
+		return 0;
+	}
 
+	public RecorrenciaModel buscarPorID(int idRecorrencia) {
 
-    /*
-     * =========================================================
-     * BUSCAR POR ID
-     * =========================================================
-     */
+		String sql = "SELECT * FROM recorrencia WHERE id_recorrencia = ?";
 
-    public RecorrenciaModel buscarPorID(
-            int idRecorrencia) {
+		try {
 
-        String sql =
-                "SELECT * FROM recorrencia "
-                + "WHERE id_recorrencia = ?";
+			conexao = Conexao.getConnection();
 
-        try {
+			pstmt = conexao.prepareStatement(sql);
 
-            conexao = Conexao.getConnection();
+			pstmt.setInt(1, idRecorrencia);
 
-            pstmt = conexao.prepareStatement(sql);
+			rs = pstmt.executeQuery();
 
-            pstmt.setInt(
-                    1,
-                    idRecorrencia
-            );
+			if (rs.next()) {
 
-            rs = pstmt.executeQuery();
+				RecorrenciaModel recorrencia = new RecorrenciaModel();
 
-            if (rs.next()) {
+				recorrencia.setID_Recorrencia(rs.getInt("id_recorrencia"));
 
-                RecorrenciaModel recorrencia =
-                        new RecorrenciaModel();
+				recorrencia.setFrequencia(rs.getString("frequencia"));
 
-                recorrencia.setID_Recorrencia(
-                        rs.getInt("id_recorrencia")
-                );
+				recorrencia.setDataInicio(rs.getString("data_inicio"));
 
-                recorrencia.setFrequencia(
-                        rs.getString("frequencia")
-                );
+				recorrencia.setDataFim(rs.getString("data_fim"));
 
-                recorrencia.setDataInicio(
-                        rs.getString("data_inicio")
-                );
+				recorrencia.setRepeticoes(rs.getInt("repeticoes"));
+				recorrencia.setValorAtual(rs.getDouble("valor_atual"));
 
-                recorrencia.setDataFim(
-                        rs.getString("data_fim")
-                );
+				return recorrencia;
+			}
 
-                recorrencia.setRepeticoes(
-                        rs.getInt("repeticoes")
-                );
-                recorrencia.setValorAtual(
-                        rs.getDouble("valor_atual")
-                );
+		} catch (SQLException e) {
 
-                return recorrencia;
-            }
+			e.printStackTrace();
 
-        } catch (SQLException e) {
+		} finally {
 
-            e.printStackTrace();
+			Conexao.closeConnection(conexao, pstmt, rs);
+		}
 
-        } finally {
+		return null;
+	}
 
-            Conexao.closeConnection(
-                    conexao,
-                    pstmt,
-                    rs
-            );
-        }
+	public boolean excluir(int idRecorrencia) {
 
-        return null;
-    }
+		String sql = "DELETE FROM recorrencia WHERE id_recorrencia = ?";
 
+		try {
 
-    /*
-     * =========================================================
-     * EXCLUIR RECORRÊNCIA
-     * =========================================================
-     */
+			conexao = Conexao.getConnection();
 
-    public boolean excluir(
-            int idRecorrencia) {
+			pstmt = conexao.prepareStatement(sql);
 
-        String sql =
-                "DELETE FROM recorrencia "
-                + "WHERE id_recorrencia = ?";
+			pstmt.setInt(1, idRecorrencia);
 
-        try {
+			int linhasAfetadas = pstmt.executeUpdate();
 
-            conexao = Conexao.getConnection();
+			return linhasAfetadas > 0;
 
-            pstmt = conexao.prepareStatement(sql);
+		} catch (SQLException e) {
 
-            pstmt.setInt(
-                    1,
-                    idRecorrencia
-            );
+			e.printStackTrace();
 
-            int linhasAfetadas =
-                    pstmt.executeUpdate();
+			return false;
 
-            return linhasAfetadas > 0;
+		} finally {
 
-        } catch (SQLException e) {
+			Conexao.closeConnection(conexao, pstmt, null);
+		}
+	}
 
-            e.printStackTrace();
+	public boolean atualizarValor(int idRecorrencia, double novoValor) {
 
-            return false;
+		String sql = "UPDATE recorrencia SET valor_atual = ? WHERE id_recorrencia = ?";
 
-        } finally {
+		try {
 
-            Conexao.closeConnection(
-                    conexao,
-                    pstmt
-            );
-        }
-    }
-    public boolean atualizarValor(
-            int idRecorrencia,
-            double novoValor) {
+			conexao = Conexao.getConnection();
 
-        String sql =
-                "UPDATE recorrencia "
-                + "SET valor_atual = ? "
-                + "WHERE id_recorrencia = ?";
+			pstmt = conexao.prepareStatement(sql);
 
-        try {
+			pstmt.setDouble(1, novoValor);
 
-            conexao = Conexao.getConnection();
+			pstmt.setInt(2, idRecorrencia);
 
-            pstmt =
-                    conexao.prepareStatement(sql);
+			return pstmt.executeUpdate() > 0;
 
-            pstmt.setDouble(
-                    1,
-                    novoValor
-            );
+		} catch (SQLException e) {
 
-            pstmt.setInt(
-                    2,
-                    idRecorrencia
-            );
+			e.printStackTrace();
 
-            return pstmt.executeUpdate() > 0;
+			return false;
 
-        } catch (SQLException e) {
+		} finally {
 
-            e.printStackTrace();
-
-            return false;
-
-        } finally {
-
-            Conexao.closeConnection(
-                    conexao,
-                    pstmt
-            );
-        }
-    }
+			Conexao.closeConnection(conexao, pstmt, null);
+		}
+	}
 }

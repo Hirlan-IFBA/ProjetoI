@@ -1,139 +1,122 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
-    pageEncoding="UTF-8"%>
+	pageEncoding="UTF-8"%>
 
-<%@ page import="java.util.ArrayList" %>
-<%@ page import="br.com.SaldoPlus.Model.ContaFinanceiraModel" %>
-<%@ page import="br.com.SaldoPlus.Model.TransferenciaModel" %>
-<%@ page import="br.com.SaldoPlus.Model.UsuarioModel" %>
+<%@ page import="java.util.ArrayList"%>
+<%@ page import="br.com.SaldoPlus.Model.ContaFinanceiraModel"%>
+<%@ page import="br.com.SaldoPlus.Model.TransferenciaModel"%>
+<%@ page import="br.com.SaldoPlus.Model.UsuarioModel"%>
+<%@ page import="java.util.Map"%>
 
 <%
-    UsuarioModel usuario =
-        (UsuarioModel) session.getAttribute("usuario");
+UsuarioModel usuario = (UsuarioModel) session.getAttribute("usuario");
 
-    if (usuario == null) {
-        response.sendRedirect(
-            request.getContextPath()
-            + "/UsuarioController?action=login"
-        );
-        return;
-    }
+if (usuario == null) {
+	response.sendRedirect(request.getContextPath() + "/UsuarioController?action=login");
+	return;
+}
 
-    
-    /*
-     * =====================================================
-     * DADOS FINANCEIROS
-     * =====================================================
-     */
+Map<Integer, Double> saldosContas = (Map<Integer, Double>) request.getAttribute("saldosContas");
 
-    Double saldoAtual =
-        (Double) request.getAttribute("saldoAtual");
+if (saldosContas == null) {
+	saldosContas = new java.util.HashMap<>();
+}
 
-    Double entradasMes =
-        (Double) request.getAttribute("entradasMes");
+/*
+ * =====================================================
+ * DADOS FINANCEIROS
+ * =====================================================
+ */
 
-    Double saidasMes =
-        (Double) request.getAttribute("saidasMes");
+Double saldoAtual = (Double) request.getAttribute("saldoAtual");
 
-    Double saldoFuturo =
-        (Double) request.getAttribute("saldoFuturo");
+Double entradasMes = (Double) request.getAttribute("entradasMes");
 
+Double saidasMes = (Double) request.getAttribute("saidasMes");
 
-    if (saldoAtual == null) {
-        saldoAtual = 0.0;
-    }
+Double saldoFuturo = (Double) request.getAttribute("saldoFuturo");
 
-    if (entradasMes == null) {
-        entradasMes = 0.0;
-    }
+if (saldoAtual == null) {
+	saldoAtual = 0.0;
+}
 
-    if (saidasMes == null) {
-        saidasMes = 0.0;
-    }
+if (entradasMes == null) {
+	entradasMes = 0.0;
+}
 
-    if (saldoFuturo == null) {
-        saldoFuturo = 0.0;
-    }
+if (saidasMes == null) {
+	saidasMes = 0.0;
+}
 
+if (saldoFuturo == null) {
+	saldoFuturo = 0.0;
+}
 
-    /*
-     * =====================================================
-     * CONTAS
-     * =====================================================
-     */
+/*
+ * =====================================================
+ * CONTAS
+ * =====================================================
+ */
 
-    ArrayList<ContaFinanceiraModel> contas =
-        (ArrayList<ContaFinanceiraModel>)
-        request.getAttribute("contas");
+ArrayList<ContaFinanceiraModel> contas = (ArrayList<ContaFinanceiraModel>) request.getAttribute("contas");
 
-    if (contas == null) {
-        contas = new ArrayList<>();
-    }
-    
-    
+if (contas == null) {
+	contas = new ArrayList<>();
+}
 
+/*
+ * =====================================================
+ * PRÓXIMAS MOVIMENTAÇÕES
+ * =====================================================
+ */
 
-    /*
-     * =====================================================
-     * PRÓXIMAS MOVIMENTAÇÕES
-     * =====================================================
-     */
+ArrayList<TransferenciaModel> movimentacoes = (ArrayList<TransferenciaModel>) request
+		.getAttribute("proximasMovimentacoes");
 
-    ArrayList<TransferenciaModel> movimentacoes =
-        (ArrayList<TransferenciaModel>)
-        request.getAttribute("proximasMovimentacoes");
+if (movimentacoes == null) {
+	movimentacoes = new ArrayList<>();
+}
 
-    if (movimentacoes == null) {
-        movimentacoes = new ArrayList<>();
-    }
-    
-    /*
-     * =====================================================
-     * DADOS DO GRÁFICO
-     * =====================================================
-     */
+/*
+ * =====================================================
+ * DADOS DO GRÁFICO
+ * =====================================================
+ */
 
-    ArrayList<String> graficoMeses =
-        (ArrayList<String>)
-        request.getAttribute("graficoMeses");
+ArrayList<String> graficoMeses = (ArrayList<String>) request.getAttribute("graficoMeses");
 
-    ArrayList<Double> graficoValores =
-        (ArrayList<Double>)
-        request.getAttribute("graficoValores");
+ArrayList<Double> graficoValores = (ArrayList<Double>) request.getAttribute("graficoValores");
 
-    if (graficoMeses == null) {
-        graficoMeses = new ArrayList<>();
-    }
+if (graficoMeses == null) {
+	graficoMeses = new ArrayList<>();
+}
 
-    if (graficoValores == null) {
-        graficoValores = new ArrayList<>();
-    }
+if (graficoValores == null) {
+	graficoValores = new ArrayList<>();
+}
 
+/*
+ * =====================================================
+ * MAIOR VALOR DO GRÁFICO
+ * =====================================================
+ */
 
-    /*
-     * =====================================================
-     * MAIOR VALOR DO GRÁFICO
-     * =====================================================
-     */
+double maiorValorGrafico = 0.0;
 
-    double maiorValorGrafico = 0.0;
+for (Double valor : graficoValores) {
 
-    for (Double valor : graficoValores) {
+	if (valor != null && valor > maiorValorGrafico) {
 
-        if (valor != null &&
-            valor > maiorValorGrafico) {
+		maiorValorGrafico = valor;
+	}
+}
 
-            maiorValorGrafico = valor;
-        }
-    }
+/*
+ * Evita divisão por zero.
+ */
 
-
-    /*
-     * Evita divisão por zero.
-     */
-
-    if (maiorValorGrafico <= 0) {
-        maiorValorGrafico = 1.0;
-    }
+if (maiorValorGrafico <= 0) {
+	maiorValorGrafico = 1.0;
+}
 %>
 
 
@@ -143,17 +126,16 @@
 
 <head>
 
-    <meta charset="UTF-8">
+<meta charset="UTF-8">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Saldo+ | Dashboard</title>
+<title>Saldo+ | Dashboard</title>
 
-    <!-- CSS -->
+<!-- CSS -->
 
-    <link rel="stylesheet"
-          href="${pageContext.request.contextPath}/pages/dashboard_pgs/style.css">
+<link rel="stylesheet"
+	href="${pageContext.request.contextPath}/pages/dashboard_pgs/style.css">
 
 </head>
 
@@ -161,830 +143,601 @@
 <body>
 
 
-<div class="app">
+	<div class="app">
 
 
-    <!-- =====================================================
+		<!-- =====================================================
          MENU LATERAL
          ===================================================== -->
 
-    <aside class="sidebar">
+		<aside class="sidebar">
 
 
-    <!-- LOGO -->
+			<!-- LOGO -->
 
-    <div class="logo">
+			<div class="logo">
 
-        <h1>
-            Saldo<span>+</span>
-        </h1>
+				<h1>
+					Saldo<span>+</span>
+				</h1>
 
-        <p>
-            Controle financeiro
-        </p>
+				<p>Controle financeiro</p>
 
-    </div>
+			</div>
 
 
-    <!-- MENU PRINCIPAL -->
+			<!-- MENU PRINCIPAL -->
 
-    <nav class="menu">
+			<nav class="menu">
 
-        <a href="${pageContext.request.contextPath}/DashboardController"
-           class="active">
-            Dashboard
-        </a>
+				<a href="${pageContext.request.contextPath}/DashboardController"
+					class="active"> Dashboard </a> <a
+					href="${pageContext.request.contextPath}/TransferenciaController?action=listar">
+					Movimentações </a> <a
+					href="${pageContext.request.contextPath}/ContaFinanceiraController?action=listar">
+					Contas </a> <a
+					href="${pageContext.request.contextPath}/CategoriaController?action=listar">
+					Categorias </a> <a
+					href="${pageContext.request.contextPath}/TransferenciaController?action=previsao">
+					Previsão </a>
 
-        <a href="${pageContext.request.contextPath}/TransferenciaController?action=listar">
-            Movimentações
-        </a>
-
-        <a href="${pageContext.request.contextPath}/ContaFinanceiraController?action=listar">
-            Contas
-        </a>
-
-        <a href="${pageContext.request.contextPath}/CategoriaController?action=listar">
-            Categorias
-        </a>
-
-        <a href="${pageContext.request.contextPath}/TransferenciaController?action=previsao">
-            Previsão
-        </a>
-
-    </nav>
+			</nav>
 
 
-    <!-- PARTE INFERIOR DA SIDEBAR -->
+			<!-- PARTE INFERIOR DA SIDEBAR -->
 
-    <div class="sidebar-bottom">
-
-
-        <!-- USUÁRIO -->
-
-        <div class="user-box">
-
-            <div class="user-avatar">
-
-                <%= usuario.getNome()
-                    .substring(0, 1)
-                    .toUpperCase() %>
-
-            </div>
+			<div class="sidebar-bottom">
 
 
-            <div class="user-info">
+				<!-- USUÁRIO -->
 
-                <strong>
-                    <%= usuario.getNome() %>
-                </strong>
+				<div class="user-box">
 
-                <span>
-                    <%= usuario.getEmail() %>
-                </span>
+					<div class="user-avatar">
 
-                <small>
-                    Logado
-                </small>
+						<%=usuario.getNome().substring(0, 1).toUpperCase()%>
 
-            </div>
-
-        </div>
+					</div>
 
 
-        <!-- AÇÕES DA CONTA -->
+					<div class="user-info">
 
-        <div class="sidebar-actions">
+						<strong> <%=usuario.getNome()%>
+						</strong> <span> <%=usuario.getEmail()%>
+						</span> <small> Logado </small>
 
-            <a href="${pageContext.request.contextPath}/ConfiguracaoController?action=abrir">
-                Configurações
-            </a>
+					</div>
 
-            <a href="${pageContext.request.contextPath}/UsuarioController?action=sair">
-                Sair
-            </a>
-
-        </div>
-
-    </div>
+				</div>
 
 
-</aside>
-    <!-- =====================================================
+				<!-- AÇÕES DA CONTA -->
+
+				<div class="sidebar-actions">
+
+					<a
+						href="${pageContext.request.contextPath}/ConfiguracaoController?action=abrir">
+						Configurações </a> <a
+						href="${pageContext.request.contextPath}/UsuarioController?action=sair">
+						Sair </a>
+
+				</div>
+
+			</div>
+
+
+		</aside>
+		<!-- =====================================================
          CONTEÚDO PRINCIPAL
          ===================================================== -->
 
-    <main class="main-content">
+		<main class="main-content">
 
 
-        <!-- =================================================
+			<!-- =================================================
              TOPO
              ================================================= -->
 
-        <div class="topbar">
+			<div class="topbar">
 
 
-            <div>
+				<div>
 
-                <h2>
+					<h2>
 
-                    Olá,
-                    <%= usuario.getNome() %>!
+						Olá,
+						<%=usuario.getNome()%>!
 
-                </h2>
-
-
-                <p>
-
-                    Aqui está um resumo das suas finanças.
-
-                </p>
-
-            </div>
+					</h2>
 
 
-            <div class="actions">
+					<p>Aqui está um resumo das suas finanças.</p>
+
+				</div>
 
 
-              <a href="${pageContext.request.contextPath}/TransferenciaController?action=novo"
-   class="btn-primary">
-    + Nova Movimentação
-</a>
-                 
-
-            </div>
-
-        </div>
+				<div class="actions">
 
 
-        <!-- =================================================
+					<a
+						href="${pageContext.request.contextPath}/TransferenciaController?action=novo"
+						class="btn-primary"> + Nova Movimentação </a>
+
+
+				</div>
+
+			</div>
+
+
+			<!-- =================================================
              CARDS PRINCIPAIS
              ================================================= -->
 
-        <section class="cards">
+			<section class="cards">
 
 
-            <!-- SALDO ATUAL -->
+				<!-- SALDO ATUAL -->
 
-            <div class="card">
+				<div class="card">
 
-                <p>
-                    Saldo atual
-                </p>
+					<p>Saldo atual</p>
 
 
-                <h3>
+					<h3>
 
-                    R$
+						R$
 
-                    <%= String.format(
-                        "%.2f",
-                        saldoAtual
-                    ).replace(".", ",") %>
+						<%=String.format("%.2f", saldoAtual).replace(".", ",")%>
 
-                </h3>
+					</h3>
 
 
-                <span class="<%= saldoAtual >= 0
-                    ? "positive"
-                    : "negative" %>">
+					<span
+						class="<%=saldoAtual >= 0 ? "positive" : "negative"%>">
 
-                    <%= saldoAtual >= 0
-                        ? "Saldo positivo"
-                        : "Saldo negativo" %>
+						<%=saldoAtual >= 0 ? "Saldo positivo" : "Saldo negativo"%>
 
-                </span>
+					</span>
 
-            </div>
+				</div>
 
 
-            <!-- ENTRADAS -->
+				<!-- ENTRADAS -->
 
-            <div class="card">
+				<div class="card">
 
-                <p>
-                    Entradas do mês
-                </p>
+					<p>Entradas do mês</p>
 
 
-                <h3 class="positive">
+					<h3 class="positive">
 
-                    R$
+						R$
 
-                    <%= String.format(
-                        "%.2f",
-                        entradasMes
-                    ).replace(".", ",") %>
+						<%=String.format("%.2f", entradasMes).replace(".", ",")%>
 
-                </h3>
+					</h3>
 
 
-                <span>
+					<span> Entradas realizadas </span>
 
-                    Entradas realizadas
-
-                </span>
-
-            </div>
+				</div>
 
 
-            <!-- SAÍDAS -->
+				<!-- SAÍDAS -->
 
-            <div class="card">
+				<div class="card">
 
-                <p>
-                    Saídas do mês
-                </p>
+					<p>Saídas do mês</p>
 
 
-                <h3 class="negative">
+					<h3 class="negative">
 
-                    R$
+						R$
 
-                    <%= String.format(
-                        "%.2f",
-                        saidasMes
-                    ).replace(".", ",") %>
+						<%=String.format("%.2f", saidasMes).replace(".", ",")%>
 
-                </h3>
+					</h3>
 
 
-                <span>
+					<span> Saídas realizadas </span>
 
-                    Saídas realizadas
-
-                </span>
-
-            </div>
+				</div>
 
 
-            <!-- SALDO FUTURO -->
+				<!-- SALDO FUTURO -->
 
-            <div class="card">
+				<div class="card">
 
-                <p>
-                    Saldo futuro
-                </p>
+					<p>Saldo futuro</p>
 
 
-                <h3 class="<%= saldoFuturo >= 0
-                    ? "positive"
-                    : "negative" %>">
+					<h3
+						class="<%=saldoFuturo >= 0 ? "positive" : "negative"%>">
 
-                    R$
+						R$
 
-                    <%= String.format(
-                        "%.2f",
-                        saldoFuturo
-                    ).replace(".", ",") %>
+						<%=String.format("%.2f", saldoFuturo).replace(".", ",")%>
 
-                </h3>
+					</h3>
 
 
-                <span>
+					<span> Previsão para os próximos 3 meses </span>
 
-                    Previsão para os próximos 3 meses
-
-                </span>
-
-            </div>
+				</div>
 
 
-        </section>
+			</section>
 
 
-        <!-- =================================================
+			<!-- =================================================
              MOVIMENTAÇÕES + CONTAS
              ================================================= -->
 
-        <section class="dashboard-grid-resumo">
+			<section class="dashboard-grid-resumo">
 
 
-            <!-- =================================================
+				<!-- =================================================
                  MOVIMENTAÇÕES
                  ================================================= -->
 
-            <div class="panel">
+				<div class="panel">
 
 
-                <div class="panel-header">
+					<div class="panel-header">
 
-                    <h3>
+						<h3>Próximas movimentações</h3>
 
-                        Próximas movimentações
 
-                    </h3>
+						<a
+							href="${pageContext.request.contextPath}/TransferenciaController?action=listar">
 
+							Ver todas </a>
 
-                    <a href="${pageContext.request.contextPath}/TransferenciaController?action=listar">
+					</div>
 
-                        Ver todas
 
-                    </a>
+					<div class="table-wrapper">
 
-                </div>
 
+						<table>
 
-                <div class="table-wrapper">
 
+							<thead>
 
-                    <table>
+								<tr>
 
+									<th>Descrição</th>
 
-                        <thead>
+									<th>Tipo</th>
 
-                            <tr>
+									<th>Valor</th>
 
-                                <th>
-                                    Descrição
-                                </th>
+									<th>Data</th>
 
-                                <th>
-                                    Tipo
-                                </th>
+									<th>Status</th>
 
-                                <th>
-                                    Valor
-                                </th>
+								</tr>
 
-                                <th>
-                                    Data
-                                </th>
+							</thead>
 
-                                <th>
-                                    Status
-                                </th>
 
-                            </tr>
+							<tbody>
 
-                        </thead>
 
+								<%
+								int limite = 0;
 
-                        <tbody>
+								for (TransferenciaModel movimentacao : movimentacoes) {
 
+									if (limite >= 5) {
+										break;
+									}
 
-                        <%
+									limite++;
+								%>
 
-                            int limite = 0;
 
+								<tr>
 
-                            for (TransferenciaModel movimentacao
-                                    : movimentacoes) {
 
+									<!-- DESCRIÇÃO -->
 
-                                if (limite >= 5) {
-                                    break;
-                                }
+									<td><%=movimentacao.getDescTransferencia()%></td>
 
 
-                                limite++;
+									<!-- TIPO -->
 
-                        %>
+									<td>
+										<%
+										String tipo = movimentacao.getTipoTransferencia();
 
+										if ("Entrada".equalsIgnoreCase(tipo)) {
+										%> <span class="income">
 
-                            <tr>
+											Entrada </span> <%
+ } else {
+ %> <span class="expense">
 
+											Saída </span> <%
+ }
+ %>
 
-                                <!-- DESCRIÇÃO -->
 
-                                <td>
+									</td>
 
-                                    <%= movimentacao
-                                        .getDescTransferencia() %>
 
-                                </td>
+									<!-- VALOR -->
 
+									<td>R$ <%=String.format("%.2f", movimentacao.getValorTransferencia()).replace(".", ",")%>
 
-                                <!-- TIPO -->
+									</td>
 
-                                <td>
 
+									<!-- DATA -->
 
-                                    <%
+									<td><%=movimentacao.getDataTransferencia()%></td>
 
-                                        String tipo =
-                                            movimentacao
-                                            .getTipoTransferencia();
 
+									<!-- STATUS -->
 
-                                        if ("Entrada"
-                                                .equalsIgnoreCase(tipo)) {
+									<td>
+										<%
+										String status = movimentacao.getStatusTransferencia();
 
-                                    %>
+										if ("Na Conta".equalsIgnoreCase(status)) {
+										%> <span class="status conta">
 
+											Na conta </span> <%
+ } else if ("Cancelado".equalsIgnoreCase(status)) {
+ %> <span class="status cancelado">
 
-                                        <span class="income">
+											Cancelado </span> <%
+ } else {
+ %> <span class="status previsto">
 
-                                            Entrada
+											Previsto </span> <%
+ }
+ %>
 
-                                        </span>
 
+									</td>
 
-                                    <%
 
-                                        } else {
+								</tr>
 
-                                    %>
 
+								<%
+								}
 
-                                        <span class="expense">
+								if (movimentacoes.isEmpty()) {
+								%>
 
-                                            Saída
 
-                                        </span>
+								<tr>
 
+									<td colspan="5">Nenhuma movimentação cadastrada.</td>
 
-                                    <%
+								</tr>
 
-                                        }
 
-                                    %>
+								<%
+								}
+								%>
 
 
-                                </td>
+							</tbody>
 
 
-                                <!-- VALOR -->
+						</table>
 
-                                <td>
 
-                                    R$
+					</div>
 
-                                    <%= String.format(
-                                        "%.2f",
-                                        movimentacao
-                                            .getValorTransferencia()
-                                    ).replace(".", ",") %>
 
-                                </td>
+				</div>
 
 
-                                <!-- DATA -->
-
-                                <td>
-
-                                    <%= movimentacao
-                                        .getDataTransferencia() %>
-
-                                </td>
-
-
-                                <!-- STATUS -->
-
-                                <td>
-
-
-                                    <%
-
-                                        String status =
-                                            movimentacao
-                                            .getStatusTransferencia();
-
-
-                                        if ("Na Conta"
-                                                .equalsIgnoreCase(status)) {
-
-                                    %>
-
-
-                                        <span class="status conta">
-
-                                            Na conta
-
-                                        </span>
-
-
-                                    <%
-
-                                        } else if
-                                            ("Cancelado"
-                                                .equalsIgnoreCase(status)) {
-
-                                    %>
-
-
-                                        <span class="status cancelado">
-
-                                            Cancelado
-
-                                        </span>
-
-
-                                    <%
-
-                                        } else {
-
-                                    %>
-
-
-                                        <span class="status previsto">
-
-                                            Previsto
-
-                                        </span>
-
-
-                                    <%
-
-                                        }
-
-                                    %>
-
-
-                                </td>
-
-
-                            </tr>
-
-
-                        <%
-
-                            }
-
-
-                            if (movimentacoes.isEmpty()) {
-
-                        %>
-
-
-                            <tr>
-
-                                <td colspan="5">
-
-                                    Nenhuma movimentação cadastrada.
-
-                                </td>
-
-                            </tr>
-
-
-                        <%
-
-                            }
-
-                        %>
-
-
-                        </tbody>
-
-
-                    </table>
-
-
-                </div>
-
-
-            </div>
-
-
-            <!-- =================================================
+				<!-- =================================================
                  CONTAS
                  ================================================= -->
 
-            <div class="panel">
+				<div class="panel">
 
 
-                <div class="panel-header">
+					<div class="panel-header">
 
-                    <h3>
+						<h3>Minhas contas</h3>
 
-                        Minhas contas
 
-                    </h3>
+						<a
+							href="${pageContext.request.contextPath}/ContaFinanceiraController?action=listar">
+							Ver todas </a>
 
+					</div>
 
-                    <a href="${pageContext.request.contextPath}/contas.jsp">
 
-                        Ver todas
+					<%
+					if (contas.isEmpty()) {
+					%>
 
-                    </a>
 
-                </div>
+					<div class="account">
 
 
-                <%
+						<div>
 
-                    if (contas.isEmpty()) {
+							<strong> Nenhuma conta </strong>
 
-                %>
 
+							<p>Cadastre sua primeira conta.</p>
 
-                    <div class="account">
+						</div>
 
 
-                        <div>
+					</div>
 
-                            <strong>
 
-                                Nenhuma conta
+					<%
+					} else {
 
-                            </strong>
+					int limiteContas = 0;
 
+					for (ContaFinanceiraModel conta : contas) {
 
-                            <p>
+						if (limiteContas >= 4) {
+							break;
+						}
 
-                                Cadastre sua primeira conta.
+						limiteContas++;
+					%>
 
-                            </p>
 
-                        </div>
+					<div class="account">
 
 
-                    </div>
+						<div>
 
 
-                <%
+							<strong> <%=conta.getNomeConta()%>
 
-                    } else {
+							</strong>
 
 
-                        int limiteContas = 0;
+							<p>
 
+								<%=conta.getTipoConta()%>
 
-                        for (ContaFinanceiraModel conta
-                                : contas) {
+							</p>
 
 
-                            if (limiteContas >= 4) {
-                                break;
-                            }
+						</div>
 
 
-                            limiteContas++;
+						<%
+						Double saldoConta = saldosContas.get(conta.getID_ContaFinanceira());
 
-                %>
+						if (saldoConta == null) {
+							saldoConta = 0.0;
+						}
+						%>
 
+						<span
+							class="<%=saldoConta >= 0 ? "positive" : "negative"%>">
 
-                    <div class="account">
+							R$ <%=String.format("%.2f", saldoConta).replace(".", ",")%>
 
+						</span>
 
-                        <div>
 
+					</div>
 
-                            <strong>
 
-                                <%= conta.getNomeConta() %>
+					<%
+					}
 
-                            </strong>
+					}
+					%>
 
 
-                            <p>
+				</div>
 
-                                <%= conta.getTipoConta() %>
 
-                            </p>
+			</section>
 
 
-                        </div>
-
-
-                        <div class="amount">
-
-                            R$
-
-                            <%= String.format(
-                                "%.2f",
-                                conta.getSaldoInicial()
-                            ).replace(".", ",") %>
-
-                        </div>
-
-
-                    </div>
-
-
-                <%
-
-                        }
-
-                    }
-
-                %>
-
-
-            </div>
-
-
-        </section>
-
-
-        <!-- =================================================
+			<!-- =================================================
      PREVISÃO
      ================================================= -->
 
-<section class="panel">
+			<section class="panel">
 
-    <div class="panel-header">
+				<div class="panel-header">
 
-        <h3>
-            Previsão de saldo
-        </h3>
+					<h3>Previsão de saldo</h3>
 
-        <a href="${pageContext.request.contextPath}/TransferenciaController?action=previsao">
-            Ver previsão
-        </a>
+					<a
+						href="${pageContext.request.contextPath}/TransferenciaController?action=previsao">
+						Ver previsão </a>
 
-    </div>
+				</div>
 
 
-    <div class="forecast">
+				<div class="forecast">
 
-        <%
-            for (
-                int i = 0;
-                i < graficoMeses.size()
-                && i < graficoValores.size();
-                i++
-            ) {
+					<%
+					for (int i = 0; i < graficoMeses.size() && i < graficoValores.size(); i++) {
 
-                String mes =
-                    graficoMeses.get(i);
+						String mes = graficoMeses.get(i);
 
-                double valor =
-                    graficoValores.get(i);
+						double valor = graficoValores.get(i);
 
+						/*
+						 * Calcula altura da barra.
+						 */
 
-                /*
-                 * Calcula altura da barra.
-                 */
+						double percentual = (Math.max(valor, 0) / maiorValorGrafico) * 100;
 
-                double percentual =
-                    (Math.max(valor, 0)
-                    / maiorValorGrafico) * 100;
+						/*
+						 * Garante uma altura mínima
+						 * para valores positivos pequenos.
+						 */
 
+						if (valor > 0 && percentual < 8) {
 
-                /*
-                 * Garante uma altura mínima
-                 * para valores positivos pequenos.
-                 */
+							percentual = 8;
+						}
 
-                if (valor > 0 &&
-                    percentual < 8) {
+						/*
+						 * Classe da barra.
+						 */
 
-                    percentual = 8;
-                }
+						String classeBarra = "";
 
+						if (valor < 0) {
 
-                /*
-                 * Classe da barra.
-                 */
+							classeBarra = "red";
 
-                String classeBarra = "";
+						} else if (saldoAtual > 0 && valor < (saldoAtual * 0.4)) {
 
-                if (valor < 0) {
-
-                    classeBarra = "red";
-
-                } else if (
-                    saldoAtual > 0 &&
-                    valor < (saldoAtual * 0.4)
-                ) {
-
-                    classeBarra = "orange";
-                }
-        %>
+							classeBarra = "orange";
+						}
+					%>
 
 
-            <div class="month">
+					<div class="month">
 
-                <span>
-                    <%= mes %>
-                </span>
-
-
-                <div
-                    class="bar <%= classeBarra %>"
-                    style="height: <%= percentual %>%;">
-
-                </div>
+						<span> <%=mes%>
+						</span>
 
 
-                <p>
-
-                    R$
-                    <%= String.format(
-                            "%.2f",
-                            valor
-                        ).replace(".", ",") %>
-
-                </p>
-
-            </div>
+						<div class="bar <%=classeBarra%>"
+							style="height: <%=percentual%>%;"></div>
 
 
-        <%
-            }
-        %>
+						<p>
+
+							R$
+							<%=String.format("%.2f", valor).replace(".", ",")%>
+
+						</p>
+
+					</div>
 
 
-    </div>
-
-</section>
-
-
-    </main>
+					<%
+					}
+					%>
 
 
-</div>
+				</div>
+
+			</section>
+
+
+		</main>
+
+
+	</div>
 
 
 </body>

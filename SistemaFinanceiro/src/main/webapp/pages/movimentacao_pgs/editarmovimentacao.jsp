@@ -1,5 +1,5 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
-pageEncoding="UTF-8"%>
+	pageEncoding="UTF-8"%>
 
 <%@ page import="java.util.ArrayList"%>
 <%@ page import="br.com.SaldoPlus.Model.TransferenciaModel"%>
@@ -8,32 +8,23 @@ pageEncoding="UTF-8"%>
 <%@ page import="br.com.SaldoPlus.Model.UsuarioModel"%>
 
 <%
-TransferenciaModel transferencia =
-(TransferenciaModel) request.getAttribute("transferencia");
+TransferenciaModel transferencia = (TransferenciaModel) request.getAttribute("transferencia");
 
-ArrayList<ContaFinanceiraModel> contas =
-    (ArrayList<ContaFinanceiraModel>)
-    request.getAttribute("listaContas");
+ArrayList<ContaFinanceiraModel> contas = (ArrayList<ContaFinanceiraModel>) request.getAttribute("listaContas");
 
-ArrayList<CategoriaModel> categorias =
-    (ArrayList<CategoriaModel>)
-    request.getAttribute("listaCategorias");
+ArrayList<CategoriaModel> categorias = (ArrayList<CategoriaModel>) request.getAttribute("listaCategorias");
 
-UsuarioModel usuario =
-    (UsuarioModel) session.getAttribute("usuario");
+UsuarioModel usuario = (UsuarioModel) session.getAttribute("usuario");
 
 if (contas == null) {
-    contas = new ArrayList<>();
+	contas = new ArrayList<>();
 }
 
 if (categorias == null) {
-    categorias = new ArrayList<>();
+	categorias = new ArrayList<>();
 }
 
-String erro =
-    (String) request.getAttribute("erro");
-
-
+String erro = (String) request.getAttribute("erro");
 %>
 
 <!DOCTYPE html>
@@ -45,696 +36,469 @@ String erro =
 
 <meta charset="UTF-8">
 
-<meta name="viewport"
-      content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>Saldo+ | Editar Movimentação</title>
 
 <link rel="stylesheet"
-      href="${pageContext.request.contextPath}/pages/dashboard_pgs/style.css">
+	href="${pageContext.request.contextPath}/pages/dashboard_pgs/style.css">
 
 
 </head>
 
 <body>
 
-<div class="app">
+	<div class="app">
 
 
-<aside class="sidebar">
+		<aside class="sidebar">
 
-    <div class="logo">
+			<div class="logo">
 
-        <h1>
-            Saldo<span>+</span>
-        </h1>
+				<h1>
+					Saldo<span>+</span>
+				</h1>
 
-        <p>
-            Controle financeiro
-        </p>
+				<p>Controle financeiro</p>
 
-    </div>
+			</div>
 
 
-    <!-- MENU PRINCIPAL -->
+			<!-- MENU PRINCIPAL -->
 
-    <nav class="menu">
+			<nav class="menu">
 
-        <a href="${pageContext.request.contextPath}/DashboardController">
-            Dashboard
-        </a>
-        
-         <a href="${pageContext.request.contextPath}/TransferenciaController?action=listar"
-           class="active">
-            Movimentações
-        </a>
-        
-        <a href="${pageContext.request.contextPath}/ContaFinanceiraController?action=listar">
-            Contas
-        </a>
+				<a href="${pageContext.request.contextPath}/DashboardController">
+					Dashboard </a> <a
+					href="${pageContext.request.contextPath}/TransferenciaController?action=listar"
+					class="active"> Movimentações </a> <a
+					href="${pageContext.request.contextPath}/ContaFinanceiraController?action=listar">
+					Contas </a> <a
+					href="${pageContext.request.contextPath}/CategoriaController?action=listar">
+					Categorias </a> <a
+					href="${pageContext.request.contextPath}/TransferenciaController?action=previsao">
+					Previsão </a>
 
-        <a href="${pageContext.request.contextPath}/CategoriaController?action=listar">
-            Categorias
-        </a>
+			</nav>
 
-        <a href="${pageContext.request.contextPath}/TransferenciaController?action=previsao">
-            Previsão
-        </a>
 
-    </nav>
+			<!-- PARTE INFERIOR DA SIDEBAR -->
 
+			<div class="sidebar-bottom">
 
-    <!-- PARTE INFERIOR DA SIDEBAR -->
 
-    <div class="sidebar-bottom">
+				<!-- USUÁRIO -->
 
+				<div class="user-box">
 
-        <!-- USUÁRIO -->
+					<div class="user-avatar">
 
-        <div class="user-box">
+						<%
+						String inicial = "U";
 
-            <div class="user-avatar">
+						if (usuario != null && usuario.getNome() != null && !usuario.getNome().isEmpty()) {
 
-                <%
-                    String inicial = "U";
+							inicial = usuario.getNome().substring(0, 1).toUpperCase();
+						}
+						%>
 
-                    if (usuario != null &&
-                        usuario.getNome() != null &&
-                        !usuario.getNome().isEmpty()) {
+						<%=inicial%>
 
-                        inicial =
-                            usuario.getNome()
-                                   .substring(0, 1)
-                                   .toUpperCase();
-                    }
-                %>
+					</div>
 
-                <%= inicial %>
 
-            </div>
+					<div class="user-info">
 
+						<strong> <%=usuario != null ? usuario.getNome() : "Usuário"%>
+						</strong> <span> <%=usuario != null ? usuario.getEmail() : ""%>
+						</span> <small> Logado </small>
 
-            <div class="user-info">
+					</div>
 
-                <strong>
-                    <%= usuario != null
-                        ? usuario.getNome()
-                        : "Usuário" %>
-                </strong>
+				</div>
 
-                <span>
-                    <%= usuario != null
-                        ? usuario.getEmail()
-                        : "" %>
-                </span>
 
-                <small>
-                    Logado
-                </small>
+				<!-- AÇÕES DA CONTA -->
 
-            </div>
+				<div class="sidebar-actions">
 
-        </div>
+					<a
+						href="${pageContext.request.contextPath}/ConfiguracaoController?action=abrir">
+						Configurações </a> <a
+						href="${pageContext.request.contextPath}/UsuarioController?action=sair">
+						Sair </a>
 
+				</div>
 
-        <!-- AÇÕES DA CONTA -->
+			</div>
 
-        <div class="sidebar-actions">
+		</aside>
 
-            <a href="${pageContext.request.contextPath}/ConfiguracaoController?action=abrir">
-                Configurações
-            </a>
 
-            <a href="${pageContext.request.contextPath}/UsuarioController?action=sair">
-                Sair
-            </a>
+		<main class="main-content">
 
-        </div>
+			<header class="topbar">
 
-    </div>
+				<div>
 
-</aside>
+					<h2>Editar Movimentação</h2>
 
+					<p>Altere os dados da movimentação cadastrada.</p>
 
-<main class="main-content">
+				</div>
 
-    <header class="topbar">
+				<div class="actions">
 
-        <div>
+					<a
+						href="${pageContext.request.contextPath}/TransferenciaController?action=listar"
+						class="btn-secondary"> Voltar </a>
 
-            <h2>
-                Editar Movimentação
-            </h2>
+				</div>
 
-            <p>
-                Altere os dados da movimentação cadastrada.
-            </p>
+			</header>
 
-        </div>
 
-        <div class="actions">
+			<%
+			if (erro != null) {
+			%>
 
-            <a href="${pageContext.request.contextPath}/TransferenciaController?action=listar"
-               class="btn-secondary">
+			<div class="scenario-box"
+				style="background: #fee2e2; border-color: #fecaca; border-left-color: #dc2626;">
 
-                Voltar
+				<h4 style="color: #991b1b;">Erro</h4>
 
-            </a>
+				<p>
+					<%=erro%>
+				</p>
 
-        </div>
+			</div>
 
-    </header>
+			<%
+			}
+			%>
 
 
-    <% if (erro != null) { %>
+			<section class="panel">
 
-        <div class="scenario-box"
-             style="background:#fee2e2;
-                    border-color:#fecaca;
-                    border-left-color:#dc2626;">
+				<div class="panel-header">
 
-            <h4 style="color:#991b1b;">
-                Erro
-            </h4>
+					<h3>Dados da movimentação</h3>
 
-            <p>
-                <%= erro %>
-            </p>
+				</div>
 
-        </div>
 
-    <% } %>
+				<form
+					action="${pageContext.request.contextPath}/TransferenciaController"
+					method="post">
 
+					<input type="hidden" name="action" value="editar"> <input
+						type="hidden" name="id"
+						value="<%=transferencia.getID_Transferencia()%>"> <input
+						type="hidden" name="recorrenciaID"
+						value="<%=transferencia.getRecorrenciaID() != null ? transferencia.getRecorrenciaID() : ""%>">
 
-    <section class="panel">
+					<input type="hidden" name="recorrente"
+						value="<%=transferencia.isRecorrente()%>">
 
-        <div class="panel-header">
 
-            <h3>
-                Dados da movimentação
-            </h3>
+					<div class="form-grid">
 
-        </div>
+						<!-- CONTA -->
 
+						<div class="input-group">
 
-        <form
-            action="${pageContext.request.contextPath}/TransferenciaController"
-            method="post">
+							<label for="contaFinanceiraID"> Conta financeira </label> <select
+								id="contaFinanceiraID" name="contaFinanceiraID" required>
 
-            <input
-                type="hidden"
-                name="action"
-                value="editar">
+								<option value="">Selecione uma conta</option>
 
-            <input
-                type="hidden"
-                name="id"
-                value="<%= transferencia.getID_Transferencia() %>">
+								<%
+								for (ContaFinanceiraModel conta : contas) {
+								%>
 
-            <input
-                type="hidden"
-                name="recorrenciaID"
-                value="<%= transferencia.getRecorrenciaID() != null
-                    ? transferencia.getRecorrenciaID()
-                    : "" %>">
+								<option value="<%=conta.getID_ContaFinanceira()%>"
+									<%=conta.getID_ContaFinanceira() == transferencia.getContaFinanceiraID() ? "selected" : ""%>>
 
-            <input
-                type="hidden"
-                name="recorrente"
-                value="<%= transferencia.isRecorrente() %>">
+									<%=conta.getNomeConta()%>
 
+								</option>
 
-            <div class="form-grid">
+								<%
+								}
+								%>
 
-                <!-- CONTA -->
+							</select>
 
-                <div class="input-group">
+						</div>
 
-                    <label for="contaFinanceiraID">
-                        Conta financeira
-                    </label>
 
-                    <select
-                        id="contaFinanceiraID"
-                        name="contaFinanceiraID"
-                        required>
+						<!-- CATEGORIA -->
 
-                        <option value="">
-                            Selecione uma conta
-                        </option>
+						<div class="input-group">
 
-                        <%
-                            for (ContaFinanceiraModel conta :
-                                 contas) {
-                        %>
+							<label for="categoriaID"> Categoria </label> <select
+								id="categoriaID" name="categoriaID" required>
 
-                            <option
-                                value="<%= conta.getID_ContaFinanceira() %>"
-                                <%= conta.getID_ContaFinanceira()
-                                     == transferencia.getContaFinanceiraID()
-                                     ? "selected"
-                                     : "" %>>
+								<option value="">Selecione uma categoria</option>
 
-                                <%= conta.getNomeConta() %>
+								<%
+								for (CategoriaModel categoria : categorias) {
+								%>
 
-                            </option>
+								<option value="<%=categoria.getID_Categoria()%>"
+									data-tipo="<%=categoria.getTipoCategoria()%>"
+									<%=categoria.getID_Categoria() == transferencia.getCategoriaID() ? "selected" : ""%>>
 
-                        <%
-                            }
-                        %>
+									<%=categoria.getNomeCategoria()%>
 
-                    </select>
+								</option>
 
-                </div>
+								<%
+								}
+								%>
 
+							</select>
 
-                <!-- CATEGORIA -->
+						</div>
 
-                <div class="input-group">
 
-                    <label for="categoriaID">
-                        Categoria
-                    </label>
+						<!-- TIPO -->
 
-                    <select
-                        id="categoriaID"
-                        name="categoriaID"
-                        required>
+						<div class="input-group">
 
-                        <option value="">
-                            Selecione uma categoria
-                        </option>
+							<label for="tipoTransferencia"> Tipo </label> <select
+								id="tipoTransferencia" name="tipoTransferencia" required>
 
-                        <%
-                            for (CategoriaModel categoria :
-                                 categorias) {
-                        %>
+								<option value="Entrada"
+									<%="Entrada".equalsIgnoreCase(transferencia.getTipoTransferencia()) ? "selected" : ""%>>
 
-                            <option
-                                value="<%= categoria.getID_Categoria() %>"
-                                data-tipo="<%= categoria.getTipoCategoria() %>"
-                                <%= categoria.getID_Categoria()
-                                     == transferencia.getCategoriaID()
-                                     ? "selected"
-                                     : "" %>>
+									Entrada</option>
 
-                                <%= categoria.getNomeCategoria() %>
+								<option value="Saida"
+									<%="Saida".equalsIgnoreCase(transferencia.getTipoTransferencia()) ? "selected" : ""%>>
 
-                            </option>
+									Saída</option>
 
-                        <%
-                            }
-                        %>
+							</select>
 
-                    </select>
+						</div>
 
-                </div>
 
+						<!-- STATUS -->
 
-                <!-- TIPO -->
+						<div class="input-group">
 
-                <div class="input-group">
+							<label for="statusTransferencia"> Status </label> <select
+								id="statusTransferencia" name="statusTransferencia" required>
 
-                    <label for="tipoTransferencia">
-                        Tipo
-                    </label>
+								<option value="Na Conta"
+									<%="Na Conta".equalsIgnoreCase(transferencia.getStatusTransferencia()) ? "selected" : ""%>>
 
-                    <select
-                        id="tipoTransferencia"
-                        name="tipoTransferencia"
-                        required>
+									Na Conta</option>
 
-                        <option value="Entrada"
-                            <%= "Entrada".equalsIgnoreCase(
-                                transferencia.getTipoTransferencia())
-                                ? "selected"
-                                : "" %>>
+								<option value="Previsto"
+									<%="Previsto".equalsIgnoreCase(transferencia.getStatusTransferencia()) ? "selected" : ""%>>
 
-                            Entrada
+									Previsto</option>
 
-                        </option>
+								<option value="Cancelado"
+									<%="Cancelado".equalsIgnoreCase(transferencia.getStatusTransferencia()) ? "selected" : ""%>>
 
-                        <option value="Saida"
-                            <%= "Saida".equalsIgnoreCase(
-                                transferencia.getTipoTransferencia())
-                                ? "selected"
-                                : "" %>>
+									Cancelado</option>
 
-                            Saída
+							</select>
 
-                        </option>
+						</div>
 
-                    </select>
 
-                </div>
+						<!-- VALOR -->
 
+						<div class="input-group">
 
-                <!-- STATUS -->
+							<label for="valorTransferencia"> Valor </label> <input
+								type="number" id="valorTransferencia" name="valorTransferencia"
+								step="0.01" min="0"
+								value="<%=transferencia.getValorTransferencia()%>" required>
 
-                <div class="input-group">
+						</div>
 
-                    <label for="statusTransferencia">
-                        Status
-                    </label>
 
-                    <select
-                        id="statusTransferencia"
-                        name="statusTransferencia"
-                        required>
+						<!-- DATA -->
 
-                        <option value="Na Conta"
-                            <%= "Na Conta".equalsIgnoreCase(
-                                transferencia.getStatusTransferencia())
-                                ? "selected"
-                                : "" %>>
+						<div class="input-group">
 
-                            Na Conta
+							<label for="dataTransferencia"> Data </label> <input type="date"
+								id="dataTransferencia" name="dataTransferencia"
+								value="<%=transferencia.getDataTransferencia()%>" required>
 
-                        </option>
+							<small id="dataAjuda"> A data deve respeitar o status. </small>
 
-                        <option value="Previsto"
-                            <%= "Previsto".equalsIgnoreCase(
-                                transferencia.getStatusTransferencia())
-                                ? "selected"
-                                : "" %>>
+						</div>
 
-                            Previsto
 
-                        </option>
+						<!-- DESCRIÇÃO -->
 
-                        <option value="Cancelado"
-                            <%= "Cancelado".equalsIgnoreCase(
-                                transferencia.getStatusTransferencia())
-                                ? "selected"
-                                : "" %>>
+						<div class="input-group full">
 
-                            Cancelado
+							<label for="descTransferencia"> Descrição </label> <input
+								type="text" id="descTransferencia" name="descTransferencia"
+								value="<%=transferencia.getDescTransferencia() != null ? transferencia.getDescTransferencia() : ""%>"
+								placeholder="Ex.: Conta de energia">
 
-                        </option>
+						</div>
 
-                    </select>
 
-                </div>
+						<!-- RECORRENTE -->
 
+						<div class="input-group full">
 
-                <!-- VALOR -->
+							<label> Recorrência </label> <input type="text"
+								value="<%=transferencia.isRecorrente() ? "Esta movimentação possui recorrência." : "Movimentação não recorrente."%>"
+								disabled> <small> A configuração da recorrência
+								não é alterada nesta tela. </small>
 
-                <div class="input-group">
+						</div>
 
-                    <label for="valorTransferencia">
-                        Valor
-                    </label>
 
-                    <input
-                        type="number"
-                        id="valorTransferencia"
-                        name="valorTransferencia"
-                        step="0.01"
-                        min="0"
-                        value="<%= transferencia.getValorTransferencia() %>"
-                        required>
+						<!-- BOTÕES -->
 
-                </div>
+						<div class="input-group full">
 
+							<div class="form-actions">
 
-                <!-- DATA -->
+								<a
+									href="${pageContext.request.contextPath}/TransferenciaController?action=listar"
+									class="btn-secondary"> Cancelar </a>
 
-                <div class="input-group">
+								<button type="submit" class="btn-primary">Salvar
+									alterações</button>
 
-                    <label for="dataTransferencia">
-                        Data
-                    </label>
+							</div>
 
-                    <input
-                        type="date"
-                        id="dataTransferencia"
-                        name="dataTransferencia"
-                        value="<%= transferencia.getDataTransferencia() %>"
-                        required>
+						</div>
 
-                    <small id="dataAjuda">
-                        A data deve respeitar o status.
-                    </small>
+					</div>
 
-                </div>
+				</form>
 
+			</section>
 
-                <!-- DESCRIÇÃO -->
+		</main>
 
-                <div class="input-group full">
 
-                    <label for="descTransferencia">
-                        Descrição
-                    </label>
+	</div>
 
-                    <input
-                        type="text"
-                        id="descTransferencia"
-                        name="descTransferencia"
-                        value="<%= transferencia.getDescTransferencia() != null
-                            ? transferencia.getDescTransferencia()
-                            : "" %>"
-                        placeholder="Ex.: Conta de energia">
+	<script>
+		const tipoTransferencia = document.getElementById("tipoTransferencia");
 
-                </div>
+		const categoriaID = document.getElementById("categoriaID");
 
+		const statusTransferencia = document
+				.getElementById("statusTransferencia");
 
-                <!-- RECORRENTE -->
+		const dataTransferencia = document.getElementById("dataTransferencia");
 
-                <div class="input-group full">
+		function normalizarTipo(texto) {
 
-                    <label>
-                        Recorrência
-                    </label>
+			return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+					.trim().toLowerCase();
+		}
 
-                    <input
-                        type="text"
-                        value="<%= transferencia.isRecorrente()
-                            ? "Esta movimentação possui recorrência."
-                            : "Movimentação não recorrente." %>"
-                        disabled>
+		function atualizarCategorias() {
 
-                    <small>
-                        A configuração da recorrência não é alterada nesta tela.
-                    </small>
+			const tipo = normalizarTipo(tipoTransferencia.value);
 
-                </div>
+			const opcoes = categoriaID.querySelectorAll("option");
 
+			opcoes.forEach(function(opcao) {
 
-                <!-- BOTÕES -->
+				if (opcao.value === "") {
+					return;
+				}
 
-                <div class="input-group full">
+				const tipoCategoria = normalizarTipo(opcao.dataset.tipo || "");
 
-                    <div class="form-actions">
+				opcao.hidden = tipoCategoria !== tipo;
+			});
 
-                        <a
-                            href="${pageContext.request.contextPath}/TransferenciaController?action=listar"
-                            class="btn-secondary">
+			/*
+			 * Se a categoria atualmente selecionada
+			 * não for compatível, limpa.
+			 */
 
-                            Cancelar
+			const selecionada = categoriaID.options[categoriaID.selectedIndex];
 
-                        </a>
+			if (selecionada && selecionada.value !== "" && selecionada.hidden) {
 
-                        <button
-                            type="submit"
-                            class="btn-primary">
+				categoriaID.value = "";
+			}
+		}
 
-                            Salvar alterações
+		function atualizarData() {
 
-                        </button>
+			const agora = new Date();
 
-                    </div>
+			const ano = agora.getFullYear();
 
-                </div>
+			const mes = String(agora.getMonth() + 1).padStart(2, "0");
 
-            </div>
+			const dia = String(agora.getDate()).padStart(2, "0");
 
-        </form>
+			const hoje = ano + "-" + mes + "-" + dia;
 
-    </section>
+			/*
+			 * Cancelado pode manter a data original.
+			 */
 
-</main>
+			if (statusTransferencia.value === "Cancelado") {
 
+				dataTransferencia.removeAttribute("min");
+				dataTransferencia.removeAttribute("max");
 
-</div>
+				return;
+			}
 
-<script>
+			/*
+			 * Na Conta → hoje ou passado.
+			 */
 
-const tipoTransferencia =
-    document.getElementById("tipoTransferencia");
+			if (statusTransferencia.value === "Na Conta") {
 
-const categoriaID =
-    document.getElementById("categoriaID");
+				dataTransferencia.removeAttribute("min");
+				dataTransferencia.max = hoje;
 
-const statusTransferencia =
-    document.getElementById("statusTransferencia");
+				return;
+			}
 
-const dataTransferencia =
-    document.getElementById("dataTransferencia");
+			/*
+			 * Previsto → futuro.
+			 */
 
+			if (statusTransferencia.value === "Previsto") {
 
-function normalizarTipo(texto) {
+				const amanha = new Date();
 
-    return texto
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .trim()
-        .toLowerCase();
-}
+				amanha.setDate(amanha.getDate() + 1);
 
+				const anoA = amanha.getFullYear();
 
-function atualizarCategorias() {
+				const mesA = String(amanha.getMonth() + 1).padStart(2, "0");
 
-    const tipo =
-        normalizarTipo(
-            tipoTransferencia.value
-        );
+				const diaA = String(amanha.getDate()).padStart(2, "0");
 
-    const opcoes =
-        categoriaID.querySelectorAll("option");
+				dataTransferencia.min = anoA + "-" + mesA + "-" + diaA;
 
-    opcoes.forEach(function(opcao) {
+				dataTransferencia.removeAttribute("max");
+			}
+		}
 
-        if (opcao.value === "") {
-            return;
-        }
+		tipoTransferencia.addEventListener("change", atualizarCategorias);
 
-        const tipoCategoria =
-            normalizarTipo(
-                opcao.dataset.tipo || ""
-            );
+		statusTransferencia.addEventListener("change", atualizarData);
 
-        opcao.hidden =
-            tipoCategoria !== tipo;
-    });
-
-
-    /*
-     * Se a categoria atualmente selecionada
-     * não for compatível, limpa.
-     */
-
-    const selecionada =
-        categoriaID.options[
-            categoriaID.selectedIndex
-        ];
-
-    if (
-        selecionada &&
-        selecionada.value !== "" &&
-        selecionada.hidden
-    ) {
-
-        categoriaID.value = "";
-    }
-}
-
-
-function atualizarData() {
-
-    const agora =
-        new Date();
-
-    const ano =
-        agora.getFullYear();
-
-    const mes =
-        String(
-            agora.getMonth() + 1
-        ).padStart(2, "0");
-
-    const dia =
-        String(
-            agora.getDate()
-        ).padStart(2, "0");
-
-    const hoje =
-        ano + "-" + mes + "-" + dia;
-
-
-    /*
-     * Cancelado pode manter a data original.
-     */
-
-    if (
-        statusTransferencia.value ===
-        "Cancelado"
-    ) {
-
-        dataTransferencia.removeAttribute("min");
-        dataTransferencia.removeAttribute("max");
-
-        return;
-    }
-
-
-    /*
-     * Na Conta → hoje ou passado.
-     */
-
-    if (
-        statusTransferencia.value ===
-        "Na Conta"
-    ) {
-
-        dataTransferencia.removeAttribute("min");
-        dataTransferencia.max = hoje;
-
-        return;
-    }
-
-
-    /*
-     * Previsto → futuro.
-     */
-
-    if (
-        statusTransferencia.value ===
-        "Previsto"
-    ) {
-
-        const amanha =
-            new Date();
-
-        amanha.setDate(
-            amanha.getDate() + 1
-        );
-
-        const anoA =
-            amanha.getFullYear();
-
-        const mesA =
-            String(
-                amanha.getMonth() + 1
-            ).padStart(2, "0");
-
-        const diaA =
-            String(
-                amanha.getDate()
-            ).padStart(2, "0");
-
-        dataTransferencia.min =
-            anoA + "-" + mesA + "-" + diaA;
-
-        dataTransferencia.removeAttribute("max");
-    }
-}
-
-
-tipoTransferencia.addEventListener(
-    "change",
-    atualizarCategorias
-);
-
-statusTransferencia.addEventListener(
-    "change",
-    atualizarData
-);
-
-atualizarCategorias();
-atualizarData();
-
-</script>
+		atualizarCategorias();
+		atualizarData();
+	</script>
 
 </body>
 

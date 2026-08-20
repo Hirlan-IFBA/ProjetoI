@@ -242,14 +242,14 @@ public class TransferenciaController extends HttpServlet {
 				if (dataMovimentacao.isAfter(hoje)) {
 
 					throw new IllegalArgumentException(
-							"Movimentações 'Na Conta' " + "devem possuir a data de hoje " + "ou uma data anterior.");
+							"Movimentações 'Na Conta' devem possuir a data de hoje ou uma data anterior.");
 				}
 
 			} else if ("Previsto".equalsIgnoreCase(status)) {
 
 				if (!dataMovimentacao.isAfter(hoje)) {
 
-					throw new IllegalArgumentException("Movimentações 'Previsto' " + "devem possuir uma data futura.");
+					throw new IllegalArgumentException("Movimentações 'Previsto' devem possuir uma data futura.");
 				}
 			}
 
@@ -258,7 +258,7 @@ public class TransferenciaController extends HttpServlet {
 				if (dataMovimentacao.isAfter(hoje)) {
 
 					request.setAttribute("erro",
-							"Movimentações 'Na Conta' " + "devem possuir a data de hoje " + "ou uma data anterior.");
+							"Movimentações 'Na Conta' devem possuir a data de hoje ou uma data anterior.");
 
 					carregarDadosFormulario(request);
 
@@ -272,7 +272,7 @@ public class TransferenciaController extends HttpServlet {
 
 				if (!dataMovimentacao.isAfter(hoje)) {
 
-					request.setAttribute("erro", "Movimentações 'Previsto' " + "devem possuir uma data futura.");
+					request.setAttribute("erro", "Movimentações 'Previsto' devem possuir uma data futura.");
 
 					carregarDadosFormulario(request);
 
@@ -332,7 +332,7 @@ public class TransferenciaController extends HttpServlet {
 			e.printStackTrace();
 
 			request.setAttribute("erro",
-					"Não foi possível cadastrar a movimentação. " + "Verifique os dados informados.");
+					"Não foi possível cadastrar a movimentação. Verifique os dados informados.");
 
 			carregarDadosFormulario(request);
 
@@ -408,14 +408,14 @@ public class TransferenciaController extends HttpServlet {
 				if (dataMovimentacao.isAfter(hoje)) {
 
 					throw new IllegalArgumentException(
-							"Movimentações 'Na Conta' " + "devem possuir a data de hoje " + "ou uma data anterior.");
+							"Movimentações 'Na Conta' devem possuir a data de hoje ou uma data anterior.");
 				}
 
 			} else if ("Previsto".equalsIgnoreCase(status)) {
 
 				if (!dataMovimentacao.isAfter(hoje)) {
 
-					throw new IllegalArgumentException("Movimentações 'Previsto' " + "devem possuir uma data futura.");
+					throw new IllegalArgumentException("Movimentações 'Previsto' devem possuir uma data futura.");
 				}
 			}
 
@@ -670,7 +670,7 @@ public class TransferenciaController extends HttpServlet {
 			if (mesInicio != null && !mesInicio.isEmpty() && mesFim != null && !mesFim.isEmpty()
 					&& mesFim.compareTo(mesInicio) < 0) {
 
-				request.setAttribute("erroFiltro", "O mês final não pode ser anterior " + "ao mês inicial.");
+				request.setAttribute("erroFiltro", "O mês final não pode ser anterior ao mês inicial.");
 
 				carregarDadosFormulario(request);
 
@@ -1117,12 +1117,12 @@ public class TransferenciaController extends HttpServlet {
 		if ("entrada".equals(tipoMovimentacao) && !"entrada".equals(tipoCategoria)) {
 
 			throw new IllegalArgumentException(
-					"Uma movimentação de Entrada deve utilizar " + "uma categoria de Entrada.");
+					"Uma movimentação de Entrada deve utilizar uma categoria de Entrada.");
 		}
 
 		if ("saida".equals(tipoMovimentacao) && !"saida".equals(tipoCategoria)) {
 
-			throw new IllegalArgumentException("Uma movimentação de Saída deve utilizar " + "uma categoria de Saída.");
+			throw new IllegalArgumentException("Uma movimentação de Saída deve utilizar uma categoria de Saída.");
 		}
 	}
 

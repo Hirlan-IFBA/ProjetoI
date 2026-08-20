@@ -13,1702 +13,980 @@ import br.com.SaldoPlus.Model.TransferenciaModel;
 
 public class TransferenciaDAO {
 
-    private Connection conexao = null;
-    private PreparedStatement pstmt = null;
-    private ResultSet rs = null;
+	private Connection conexao = null;
+	private PreparedStatement pstmt = null;
+	private ResultSet rs = null;
 
-    public boolean cadastrar(TransferenciaModel transferencia) {
+	public boolean cadastrar(TransferenciaModel transferencia) {
 
-        String sql = "INSERT INTO transferencia "
-                + "(conta_financeira_id, categoria_id, recorrencia_id, "
-                + "tipo_transferencia, status_transferencia, "
-                + "valor_transferencia, data_transferencia, "
-                + "recorrente, desc_transferencia) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+		String sql = "INSERT INTO transferencia (conta_financeira_id, categoria_id, recorrencia_id, "
+				+ "tipo_transferencia, status_transferencia, valor_transferencia, data_transferencia, "
+				+ "recorrente, desc_transferencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
-        try {
+		try {
 
-            conexao = Conexao.getConnection();
-            pstmt = conexao.prepareStatement(sql);
+			conexao = Conexao.getConnection();
+			pstmt = conexao.prepareStatement(sql);
 
-            pstmt.setInt(1, transferencia.getContaFinanceiraID());
-            pstmt.setInt(2, transferencia.getCategoriaID());
+			pstmt.setInt(1, transferencia.getContaFinanceiraID());
+			pstmt.setInt(2, transferencia.getCategoriaID());
 
-            if (transferencia.getRecorrenciaID() != null) {
-                pstmt.setInt(3, transferencia.getRecorrenciaID());
-            } else {
-                pstmt.setNull(3, java.sql.Types.INTEGER);
-            }
+			if (transferencia.getRecorrenciaID() != null) {
+				pstmt.setInt(3, transferencia.getRecorrenciaID());
+			} else {
+				pstmt.setNull(3, java.sql.Types.INTEGER);
+			}
 
-            pstmt.setString(4, transferencia.getTipoTransferencia());
-            pstmt.setString(5, transferencia.getStatusTransferencia());
-            pstmt.setDouble(6, transferencia.getValorTransferencia());
-            pstmt.setDate(7, transferencia.getDataTransferencia());
-            pstmt.setBoolean(8, transferencia.isRecorrente());
-            pstmt.setString(9, transferencia.getDescTransferencia());
+			pstmt.setString(4, transferencia.getTipoTransferencia());
+			pstmt.setString(5, transferencia.getStatusTransferencia());
+			pstmt.setDouble(6, transferencia.getValorTransferencia());
+			pstmt.setDate(7, transferencia.getDataTransferencia());
+			pstmt.setBoolean(8, transferencia.isRecorrente());
+			pstmt.setString(9, transferencia.getDescTransferencia());
 
-            pstmt.executeUpdate();
+			pstmt.executeUpdate();
 
-            return true;
+			return true;
 
-        } catch (SQLException e) {
+		} catch (SQLException e) {
 
-            e.printStackTrace();
-            return false;
+			e.printStackTrace();
+			return false;
 
-        } finally {
+		} finally {
 
-            Conexao.closeConnection(conexao, pstmt);
+			Conexao.closeConnection(conexao, pstmt, null);
 
-        }
+		}
 
-    }
+	}
 
-    public TransferenciaModel buscarPorID(int idTransferencia) {
+	public TransferenciaModel buscarPorID(int idTransferencia) {
 
-        String sql = "SELECT * FROM transferencia "
-                + "WHERE id_transferencia = ?";
+		String sql = "SELECT * FROM transferencia WHERE id_transferencia = ?";
 
-        try {
+		try {
 
-            conexao = Conexao.getConnection();
-            pstmt = conexao.prepareStatement(sql);
+			conexao = Conexao.getConnection();
+			pstmt = conexao.prepareStatement(sql);
 
-            pstmt.setInt(1, idTransferencia);
+			pstmt.setInt(1, idTransferencia);
 
-            rs = pstmt.executeQuery();
+			rs = pstmt.executeQuery();
 
-            if (rs.next()) {
+			if (rs.next()) {
 
-                TransferenciaModel transferencia = new TransferenciaModel();
+				TransferenciaModel transferencia = new TransferenciaModel();
 
-                transferencia.setID_Transferencia(
-                        rs.getInt("id_transferencia"));
+				transferencia.setID_Transferencia(rs.getInt("id_transferencia"));
 
-                transferencia.setContaFinanceiraID(
-                        rs.getInt("conta_financeira_id"));
+				transferencia.setContaFinanceiraID(rs.getInt("conta_financeira_id"));
 
-                transferencia.setCategoriaID(
-                        rs.getInt("categoria_id"));
+				transferencia.setCategoriaID(rs.getInt("categoria_id"));
 
-                int recorrenciaID = rs.getInt("recorrencia_id");
+				int recorrenciaID = rs.getInt("recorrencia_id");
 
-                if (rs.wasNull()) {
-                    transferencia.setRecorrenciaID(null);
-                } else {
-                    transferencia.setRecorrenciaID(recorrenciaID);
-                }
+				if (rs.wasNull()) {
+					transferencia.setRecorrenciaID(null);
+				} else {
+					transferencia.setRecorrenciaID(recorrenciaID);
+				}
 
-                transferencia.setTipoTransferencia(
-                        rs.getString("tipo_transferencia"));
+				transferencia.setTipoTransferencia(rs.getString("tipo_transferencia"));
 
-                transferencia.setStatusTransferencia(
-                        rs.getString("status_transferencia"));
+				transferencia.setStatusTransferencia(rs.getString("status_transferencia"));
 
-                transferencia.setValorTransferencia(
-                        rs.getDouble("valor_transferencia"));
+				transferencia.setValorTransferencia(rs.getDouble("valor_transferencia"));
 
-                transferencia.setDataTransferencia(
-                        rs.getDate("data_transferencia"));
+				transferencia.setDataTransferencia(rs.getDate("data_transferencia"));
 
-                transferencia.setRecorrente(
-                        rs.getBoolean("recorrente"));
+				transferencia.setRecorrente(rs.getBoolean("recorrente"));
 
-                transferencia.setDescTransferencia(
-                        rs.getString("desc_transferencia"));
+				transferencia.setDescTransferencia(rs.getString("desc_transferencia"));
 
-                return transferencia;
-            }
+				return transferencia;
+			}
 
-        } catch (SQLException e) {
+		} catch (SQLException e) {
 
-            e.printStackTrace();
+			e.printStackTrace();
 
-        } finally {
+		} finally {
 
-            Conexao.closeConnection(conexao, pstmt, rs);
+			Conexao.closeConnection(conexao, pstmt, rs);
 
-        }
+		}
 
-        return null;
+		return null;
 
-    }
+	}
 
-    public ArrayList<TransferenciaModel> listar() {
+	public ArrayList<TransferenciaModel> listar() {
 
-        ArrayList<TransferenciaModel> lista = new ArrayList<>();
+		ArrayList<TransferenciaModel> lista = new ArrayList<>();
 
-        String sql = "SELECT * FROM transferencia "
-                + "ORDER BY data_transferencia";
+		String sql = "SELECT * FROM transferencia ORDER BY data_transferencia";
 
-        try {
+		try {
 
-            conexao = Conexao.getConnection();
-            pstmt = conexao.prepareStatement(sql);
+			conexao = Conexao.getConnection();
+			pstmt = conexao.prepareStatement(sql);
 
-            rs = pstmt.executeQuery();
+			rs = pstmt.executeQuery();
 
-            while (rs.next()) {
+			while (rs.next()) {
 
-                TransferenciaModel transferencia = new TransferenciaModel();
+				TransferenciaModel transferencia = new TransferenciaModel();
 
-                transferencia.setID_Transferencia(
-                        rs.getInt("id_transferencia"));
+				transferencia.setID_Transferencia(rs.getInt("id_transferencia"));
 
-                transferencia.setContaFinanceiraID(
-                        rs.getInt("conta_financeira_id"));
+				transferencia.setContaFinanceiraID(rs.getInt("conta_financeira_id"));
 
-                transferencia.setCategoriaID(
-                        rs.getInt("categoria_id"));
+				transferencia.setCategoriaID(rs.getInt("categoria_id"));
 
-                int recorrenciaID = rs.getInt("recorrencia_id");
+				int recorrenciaID = rs.getInt("recorrencia_id");
 
-                if (rs.wasNull()) {
-                    transferencia.setRecorrenciaID(null);
-                } else {
-                    transferencia.setRecorrenciaID(recorrenciaID);
-                }
+				if (rs.wasNull()) {
+					transferencia.setRecorrenciaID(null);
+				} else {
+					transferencia.setRecorrenciaID(recorrenciaID);
+				}
 
-                transferencia.setTipoTransferencia(
-                        rs.getString("tipo_transferencia"));
+				transferencia.setTipoTransferencia(rs.getString("tipo_transferencia"));
 
-                transferencia.setStatusTransferencia(
-                        rs.getString("status_transferencia"));
+				transferencia.setStatusTransferencia(rs.getString("status_transferencia"));
 
-                transferencia.setValorTransferencia(
-                        rs.getDouble("valor_transferencia"));
+				transferencia.setValorTransferencia(rs.getDouble("valor_transferencia"));
 
-                transferencia.setDataTransferencia(
-                        rs.getDate("data_transferencia"));
+				transferencia.setDataTransferencia(rs.getDate("data_transferencia"));
 
-                transferencia.setRecorrente(
-                        rs.getBoolean("recorrente"));
+				transferencia.setRecorrente(rs.getBoolean("recorrente"));
 
-                transferencia.setDescTransferencia(
-                        rs.getString("desc_transferencia"));
+				transferencia.setDescTransferencia(rs.getString("desc_transferencia"));
 
-                lista.add(transferencia);
-            }
+				lista.add(transferencia);
+			}
 
-        } catch (SQLException e) {
+		} catch (SQLException e) {
 
-            e.printStackTrace();
+			e.printStackTrace();
 
-        } finally {
+		} finally {
 
-            Conexao.closeConnection(conexao, pstmt, rs);
+			Conexao.closeConnection(conexao, pstmt, rs);
 
-        }
+		}
 
-        return lista;
+		return lista;
 
-    }
+	}
 
-    public boolean atualizar(TransferenciaModel transferencia) {
+	public boolean atualizar(TransferenciaModel transferencia) {
 
-        String sql = "UPDATE transferencia SET "
-                + "conta_financeira_id = ?, "
-                + "categoria_id = ?, "
-                + "recorrencia_id = ?, "
-                + "tipo_transferencia = ?, "
-                + "status_transferencia = ?, "
-                + "valor_transferencia = ?, "
-                + "data_transferencia = ?, "
-                + "recorrente = ?, "
-                + "desc_transferencia = ? "
-                + "WHERE id_transferencia = ?";
+		String sql = "UPDATE transferencia SET conta_financeira_id = ?, categoria_id = ?, "
+				+ "recorrencia_id = ?, tipo_transferencia = ?, status_transferencia = ?, "
+				+ "valor_transferencia = ?, data_transferencia = ?, recorrente = ?, "
+				+ "desc_transferencia = ? WHERE id_transferencia = ?";
 
-        try {
+		try {
 
-            conexao = Conexao.getConnection();
-            pstmt = conexao.prepareStatement(sql);
+			conexao = Conexao.getConnection();
+			pstmt = conexao.prepareStatement(sql);
 
-            pstmt.setInt(1, transferencia.getContaFinanceiraID());
-            pstmt.setInt(2, transferencia.getCategoriaID());
+			pstmt.setInt(1, transferencia.getContaFinanceiraID());
+			pstmt.setInt(2, transferencia.getCategoriaID());
 
-            if (transferencia.getRecorrenciaID() != null) {
-                pstmt.setInt(3, transferencia.getRecorrenciaID());
-            } else {
-                pstmt.setNull(3, java.sql.Types.INTEGER);
-            }
+			if (transferencia.getRecorrenciaID() != null) {
+				pstmt.setInt(3, transferencia.getRecorrenciaID());
+			} else {
+				pstmt.setNull(3, java.sql.Types.INTEGER);
+			}
 
-            pstmt.setString(4, transferencia.getTipoTransferencia());
-            pstmt.setString(5, transferencia.getStatusTransferencia());
-            pstmt.setDouble(6, transferencia.getValorTransferencia());
-            pstmt.setDate(7, transferencia.getDataTransferencia());
-            pstmt.setBoolean(8, transferencia.isRecorrente());
-            pstmt.setString(9, transferencia.getDescTransferencia());
-            pstmt.setInt(10, transferencia.getID_Transferencia());
+			pstmt.setString(4, transferencia.getTipoTransferencia());
+			pstmt.setString(5, transferencia.getStatusTransferencia());
+			pstmt.setDouble(6, transferencia.getValorTransferencia());
+			pstmt.setDate(7, transferencia.getDataTransferencia());
+			pstmt.setBoolean(8, transferencia.isRecorrente());
+			pstmt.setString(9, transferencia.getDescTransferencia());
+			pstmt.setInt(10, transferencia.getID_Transferencia());
 
-            pstmt.executeUpdate();
+			pstmt.executeUpdate();
 
-            return true;
+			return true;
 
-        } catch (SQLException e) {
+		} catch (SQLException e) {
 
-            e.printStackTrace();
-            return false;
+			e.printStackTrace();
+			return false;
 
-        } finally {
+		} finally {
 
-            Conexao.closeConnection(conexao, pstmt);
+			Conexao.closeConnection(conexao, pstmt, null);
 
-        }
+		}
 
-    }
+	}
 
-    public boolean excluir(int idTransferencia) {
+	public boolean excluir(int idTransferencia) {
 
-        String sql = "DELETE FROM transferencia "
-                + "WHERE id_transferencia = ?";
+		String sql = "DELETE FROM transferencia WHERE id_transferencia = ?";
 
-        try {
+		try {
 
-            conexao = Conexao.getConnection();
-            pstmt = conexao.prepareStatement(sql);
+			conexao = Conexao.getConnection();
+			pstmt = conexao.prepareStatement(sql);
 
-            pstmt.setInt(1, idTransferencia);
+			pstmt.setInt(1, idTransferencia);
 
-            pstmt.executeUpdate();
+			pstmt.executeUpdate();
 
-            return true;
+			return true;
 
-        } catch (SQLException e) {
+		} catch (SQLException e) {
 
-            e.printStackTrace();
-            return false;
+			e.printStackTrace();
+			return false;
 
-        } finally {
+		} finally {
 
-            Conexao.closeConnection(conexao, pstmt);
+			Conexao.closeConnection(conexao, pstmt, null);
 
-        }
+		}
 
-    }
+	}
 
-    public ArrayList<TransferenciaModel> listarPorConta(
-            int idConta) {
+	public ArrayList<TransferenciaModel> listarPorConta(int idConta) {
 
-        ArrayList<TransferenciaModel> lista = new ArrayList<>();
+		ArrayList<TransferenciaModel> lista = new ArrayList<>();
 
-        String sql = "SELECT * FROM transferencia "
-                + "WHERE conta_financeira_id = ? "
-                + "ORDER BY data_transferencia";
+		String sql = "SELECT * FROM transferencia WHERE conta_financeira_id = ? ORDER BY data_transferencia";
 
-        try {
+		try {
 
-            conexao = Conexao.getConnection();
-            pstmt = conexao.prepareStatement(sql);
+			conexao = Conexao.getConnection();
+			pstmt = conexao.prepareStatement(sql);
 
-            pstmt.setInt(1, idConta);
+			pstmt.setInt(1, idConta);
 
-            rs = pstmt.executeQuery();
+			rs = pstmt.executeQuery();
 
-            while (rs.next()) {
+			while (rs.next()) {
 
-                TransferenciaModel transferencia = new TransferenciaModel();
+				TransferenciaModel transferencia = new TransferenciaModel();
 
-                transferencia.setID_Transferencia(
-                        rs.getInt("id_transferencia"));
+				transferencia.setID_Transferencia(rs.getInt("id_transferencia"));
 
-                transferencia.setContaFinanceiraID(
-                        rs.getInt("conta_financeira_id"));
+				transferencia.setContaFinanceiraID(rs.getInt("conta_financeira_id"));
 
-                transferencia.setCategoriaID(
-                        rs.getInt("categoria_id"));
+				transferencia.setCategoriaID(rs.getInt("categoria_id"));
 
-                int recorrenciaID = rs.getInt("recorrencia_id");
+				int recorrenciaID = rs.getInt("recorrencia_id");
 
-                if (rs.wasNull()) {
-                    transferencia.setRecorrenciaID(null);
-                } else {
-                    transferencia.setRecorrenciaID(recorrenciaID);
-                }
+				if (rs.wasNull()) {
+					transferencia.setRecorrenciaID(null);
+				} else {
+					transferencia.setRecorrenciaID(recorrenciaID);
+				}
 
-                transferencia.setTipoTransferencia(
-                        rs.getString("tipo_transferencia"));
+				transferencia.setTipoTransferencia(rs.getString("tipo_transferencia"));
 
-                transferencia.setStatusTransferencia(
-                        rs.getString("status_transferencia"));
+				transferencia.setStatusTransferencia(rs.getString("status_transferencia"));
 
-                transferencia.setValorTransferencia(
-                        rs.getDouble("valor_transferencia"));
+				transferencia.setValorTransferencia(rs.getDouble("valor_transferencia"));
 
-                transferencia.setDataTransferencia(
-                        rs.getDate("data_transferencia"));
+				transferencia.setDataTransferencia(rs.getDate("data_transferencia"));
 
-                transferencia.setRecorrente(
-                        rs.getBoolean("recorrente"));
+				transferencia.setRecorrente(rs.getBoolean("recorrente"));
 
-                transferencia.setDescTransferencia(
-                        rs.getString("desc_transferencia"));
+				transferencia.setDescTransferencia(rs.getString("desc_transferencia"));
 
-                lista.add(transferencia);
-            }
+				lista.add(transferencia);
+			}
 
-        } catch (SQLException e) {
+		} catch (SQLException e) {
 
-            e.printStackTrace();
+			e.printStackTrace();
 
-        } finally {
+		} finally {
 
-            Conexao.closeConnection(conexao, pstmt, rs);
+			Conexao.closeConnection(conexao, pstmt, rs);
 
-        }
+		}
 
-        return lista;
+		return lista;
 
-    }
+	}
 
-    public ArrayList<TransferenciaModel> listarPorPeriodo(
-            int idConta, Date dataInicio, Date dataFim) {
+	public ArrayList<TransferenciaModel> listarPorPeriodo(int idConta, Date dataInicio, Date dataFim) {
 
-        ArrayList<TransferenciaModel> lista = new ArrayList<>();
+		ArrayList<TransferenciaModel> lista = new ArrayList<>();
 
-        String sql = "SELECT * FROM transferencia "
-                + "WHERE conta_financeira_id = ? "
-                + "AND data_transferencia BETWEEN ? AND ? "
-                + "ORDER BY data_transferencia";
+		String sql = "SELECT * FROM transferencia WHERE conta_financeira_id = ? "
+				+ "AND data_transferencia BETWEEN ? AND ? ORDER BY data_transferencia";
 
-        try {
+		try {
 
-            conexao = Conexao.getConnection();
-            pstmt = conexao.prepareStatement(sql);
+			conexao = Conexao.getConnection();
+			pstmt = conexao.prepareStatement(sql);
 
-            pstmt.setInt(1, idConta);
-            pstmt.setDate(2, dataInicio);
-            pstmt.setDate(3, dataFim);
+			pstmt.setInt(1, idConta);
+			pstmt.setDate(2, dataInicio);
+			pstmt.setDate(3, dataFim);
 
-            rs = pstmt.executeQuery();
+			rs = pstmt.executeQuery();
 
-            while (rs.next()) {
+			while (rs.next()) {
 
-                TransferenciaModel transferencia = new TransferenciaModel();
+				TransferenciaModel transferencia = new TransferenciaModel();
 
-                transferencia.setID_Transferencia(
-                        rs.getInt("id_transferencia"));
+				transferencia.setID_Transferencia(rs.getInt("id_transferencia"));
 
-                transferencia.setContaFinanceiraID(
-                        rs.getInt("conta_financeira_id"));
+				transferencia.setContaFinanceiraID(rs.getInt("conta_financeira_id"));
 
-                transferencia.setCategoriaID(
-                        rs.getInt("categoria_id"));
+				transferencia.setCategoriaID(rs.getInt("categoria_id"));
 
-                int recorrenciaID = rs.getInt("recorrencia_id");
+				int recorrenciaID = rs.getInt("recorrencia_id");
 
-                if (rs.wasNull()) {
-                    transferencia.setRecorrenciaID(null);
-                } else {
-                    transferencia.setRecorrenciaID(recorrenciaID);
-                }
+				if (rs.wasNull()) {
+					transferencia.setRecorrenciaID(null);
+				} else {
+					transferencia.setRecorrenciaID(recorrenciaID);
+				}
 
-                transferencia.setTipoTransferencia(
-                        rs.getString("tipo_transferencia"));
+				transferencia.setTipoTransferencia(rs.getString("tipo_transferencia"));
 
-                transferencia.setStatusTransferencia(
-                        rs.getString("status_transferencia"));
+				transferencia.setStatusTransferencia(rs.getString("status_transferencia"));
 
-                transferencia.setValorTransferencia(
-                        rs.getDouble("valor_transferencia"));
+				transferencia.setValorTransferencia(rs.getDouble("valor_transferencia"));
 
-                transferencia.setDataTransferencia(
-                        rs.getDate("data_transferencia"));
+				transferencia.setDataTransferencia(rs.getDate("data_transferencia"));
 
-                transferencia.setRecorrente(
-                        rs.getBoolean("recorrente"));
+				transferencia.setRecorrente(rs.getBoolean("recorrente"));
 
-                transferencia.setDescTransferencia(
-                        rs.getString("desc_transferencia"));
+				transferencia.setDescTransferencia(rs.getString("desc_transferencia"));
 
-                lista.add(transferencia);
-            }
+				lista.add(transferencia);
+			}
 
-        } catch (SQLException e) {
+		} catch (SQLException e) {
 
-            e.printStackTrace();
+			e.printStackTrace();
 
-        } finally {
+		} finally {
 
-            Conexao.closeConnection(conexao, pstmt, rs);
+			Conexao.closeConnection(conexao, pstmt, rs);
 
-        }
+		}
 
-        return lista;
+		return lista;
 
-    }
-    
-    public double calcularSaldoAtual(int idConta) {
+	}
 
-        String sql = "SELECT "
-                + "c.saldo_inicial + "
-                + "COALESCE(SUM("
-                + "CASE "
-                + "WHEN t.tipo_transferencia = 'Entrada' "
-                + "THEN t.valor_transferencia "
-                + "WHEN t.tipo_transferencia = 'Saida' "
-                + "THEN -t.valor_transferencia "
-                + "ELSE 0 "
-                + "END"
-                + "), 0) AS saldo "
-                + "FROM conta_financeira c "
-                + "LEFT JOIN transferencia t "
-                + "ON c.id_conta_financeira = t.conta_financeira_id "
-                + "AND (t.status_transferencia = 'Na Conta' "
-                + "OR (t.status_transferencia = 'Previsto' "
-                + "AND t.data_transferencia <= CURRENT_DATE))"
-                + "WHERE c.id_conta_financeira = ? "
-                + "GROUP BY c.saldo_inicial";
+	public double calcularSaldoAtual(int idConta) {
 
-        try {
+		String sql = "SELECT c.saldo_inicial + COALESCE(SUM(CASE "
+				+ "WHEN t.tipo_transferencia = 'Entrada' THEN t.valor_transferencia "
+				+ "WHEN t.tipo_transferencia = 'Saida' THEN -t.valor_transferencia ELSE 0 END"
+				+ "), 0) AS saldo FROM conta_financeira c LEFT JOIN transferencia t "
+				+ "ON c.id_conta_financeira = t.conta_financeira_id AND (t.status_transferencia = 'Na Conta' "
+				+ "OR (t.status_transferencia = 'Previsto' AND t.data_transferencia <= CURRENT_DATE))"
+				+ "WHERE c.id_conta_financeira = ? GROUP BY c.saldo_inicial";
 
-            conexao = Conexao.getConnection();
-            pstmt = conexao.prepareStatement(sql);
+		try {
 
-            pstmt.setInt(1, idConta);
+			conexao = Conexao.getConnection();
+			pstmt = conexao.prepareStatement(sql);
 
-            rs = pstmt.executeQuery();
+			pstmt.setInt(1, idConta);
 
-            if (rs.next()) {
-                return rs.getDouble("saldo");
-            }
+			rs = pstmt.executeQuery();
 
-        } catch (SQLException e) {
+			if (rs.next()) {
+				return rs.getDouble("saldo");
+			}
 
-            e.printStackTrace();
+		} catch (SQLException e) {
 
-        } finally {
+			e.printStackTrace();
 
-            Conexao.closeConnection(conexao, pstmt, rs);
+		} finally {
 
-        }
+			Conexao.closeConnection(conexao, pstmt, rs);
 
-        return 0.0;
+		}
 
-    }
-    
-    public double calcularSaldoFuturo(
-            int idConta,
-            Date dataFinal) {
+		return 0.0;
 
-        PrevisaoResultado resultado =
-                calcularPrevisao(
-                        idConta,
-                        dataFinal
-                );
+	}
 
-        return resultado.getSaldoFuturo();
-    }
+	public double calcularSaldoFuturo(int idConta, Date dataFinal) {
 
-    public PrevisaoResultado calcularPrevisao(
-        int idConta,
-        Date dataFinal) {
+		PrevisaoResultado resultado = calcularPrevisao(idConta, dataFinal);
 
-    PrevisaoResultado resultado =
-            new PrevisaoResultado();
+		return resultado.getSaldoFuturo();
+	}
 
-    /*
-     * =========================================================
-     * 1. SALDO ATUAL
-     * =========================================================
-     *
-     * O saldo atual já considera:
-     *
-     * - movimentações "Na Conta";
-     * - movimentações "Previsto" cuja data já chegou.
-     *
-     * A transferência original de uma recorrência que
-     * já aconteceu também está incluída aqui.
-     */
+	public PrevisaoResultado calcularPrevisao(int idConta, Date dataFinal) {
 
-    double saldoAtual =
-            calcularSaldoAtual(idConta);
+		PrevisaoResultado resultado = new PrevisaoResultado();
 
-    resultado.setSaldoAtual(saldoAtual);
+		double saldoAtual = calcularSaldoAtual(idConta);
 
+		resultado.setSaldoAtual(saldoAtual);
 
-    /*
-     * =========================================================
-     * 2. DATAS
-     * =========================================================
-     */
+		LocalDate hoje = LocalDate.now();
 
-    LocalDate hoje =
-            LocalDate.now();
+		LocalDate limite = dataFinal.toLocalDate();
 
-    LocalDate limite =
-            dataFinal.toLocalDate();
+		String sqlNormais = "SELECT * FROM transferencia WHERE conta_financeira_id = ? "
+				+ "AND recorrencia_id IS NULL AND status_transferencia <> 'Cancelado' "
+				+ "AND data_transferencia <= ? AND (data_transferencia > ? OR ("
+				+ "data_transferencia = ? AND status_transferencia = 'Previsto')) " + "ORDER BY data_transferencia";
 
+		try {
 
-    /*
-     * =========================================================
-     * 3. TRANSFERÊNCIAS NÃO RECORRENTES
-     * =========================================================
-     *
-     * Consideramos somente movimentações:
-     *
-     * - sem recorrência;
-     * - não canceladas;
-     * - com data até a data final;
-     * - que ainda não estão incluídas no saldo atual.
-     *
-     * Portanto:
-     *
-     * Data futura → entra na previsão.
-     * Hoje + Previsto → entra na previsão.
-     * Passado + Na Conta → já está no saldo atual.
-     */
+			conexao = Conexao.getConnection();
 
-    String sqlNormais =
-            "SELECT * FROM transferencia "
-            + "WHERE conta_financeira_id = ? "
-            + "AND recorrencia_id IS NULL "
-            + "AND status_transferencia <> 'Cancelado' "
-            + "AND data_transferencia <= ? "
-            + "AND ("
-            + "data_transferencia > ? "
-            + "OR ("
-            + "data_transferencia = ? "
-            + "AND status_transferencia = 'Previsto'"
-            + ")"
-            + ") "
-            + "ORDER BY data_transferencia";
+			pstmt = conexao.prepareStatement(sqlNormais);
 
-    try {
+			pstmt.setInt(1, idConta);
 
-        conexao =
-                Conexao.getConnection();
+			pstmt.setDate(2, dataFinal);
 
-        pstmt =
-                conexao.prepareStatement(
-                        sqlNormais
-                );
+			pstmt.setDate(3, Date.valueOf(hoje));
 
-        pstmt.setInt(
-                1,
-                idConta
-        );
+			pstmt.setDate(4, Date.valueOf(hoje));
 
-        pstmt.setDate(
-                2,
-                dataFinal
-        );
+			rs = pstmt.executeQuery();
 
-        pstmt.setDate(
-                3,
-                Date.valueOf(hoje)
-        );
+			while (rs.next()) {
 
-        pstmt.setDate(
-                4,
-                Date.valueOf(hoje)
-        );
+				TransferenciaModel transferencia = criarTransferenciaDoResultSet(rs);
 
-        rs =
-                pstmt.executeQuery();
+				adicionarMovimentacaoNaPrevisao(resultado, transferencia);
+			}
 
-        while (rs.next()) {
+		} catch (SQLException e) {
 
-            TransferenciaModel transferencia =
-                    criarTransferenciaDoResultSet(rs);
+			e.printStackTrace();
 
-            adicionarMovimentacaoNaPrevisao(
-                    resultado,
-                    transferencia
-            );
-        }
+		} finally {
 
-    } catch (SQLException e) {
+			Conexao.closeConnection(conexao, pstmt, rs);
+		}
 
-        e.printStackTrace();
+		String sqlRecorrencias = "SELECT t.*, r.frequencia, r.data_inicio, r.data_fim, "
+				+ "r.repeticoes, r.valor_atual FROM transferencia t INNER JOIN recorrencia r "
+				+ "ON t.recorrencia_id = r.id_recorrencia WHERE t.conta_financeira_id = ? "
+				+ "AND t.recorrente = 1 AND t.status_transferencia <> 'Cancelado'";
 
-    } finally {
+		try {
 
-        Conexao.closeConnection(
-                conexao,
-                pstmt,
-                rs
-        );
-    }
+			conexao = Conexao.getConnection();
 
+			pstmt = conexao.prepareStatement(sqlRecorrencias);
 
-    /*
-     * =========================================================
-     * 4. TRANSFERÊNCIAS RECORRENTES
-     * =========================================================
-     *
-     * A transferência original continua representando
-     * a ocorrência que foi registrada pelo usuário.
-     *
-     * O valor das ocorrências FUTURAS vem de:
-     *
-     *     r.valor_atual
-     *
-     * Isso permite:
-     *
-     * 16/08 → R$ 2.000
-     * 16/09 → R$ 2.300
-     * 16/10 → R$ 2.300
-     *
-     * quando o usuário alterar o salário.
-     */
+			pstmt.setInt(1, idConta);
 
-    String sqlRecorrencias =
-            "SELECT "
-            + "t.*, "
-            + "r.frequencia, "
-            + "r.data_inicio, "
-            + "r.data_fim, "
-            + "r.repeticoes, "
-            + "r.valor_atual "
-            + "FROM transferencia t "
-            + "INNER JOIN recorrencia r "
-            + "ON t.recorrencia_id = r.id_recorrencia "
-            + "WHERE t.conta_financeira_id = ? "
-            + "AND t.recorrente = 1 "
-            + "AND t.status_transferencia <> 'Cancelado'";
+			rs = pstmt.executeQuery();
 
-    try {
+			while (rs.next()) {
 
-        conexao =
-                Conexao.getConnection();
+				String tipo = rs.getString("tipo_transferencia");
 
-        pstmt =
-                conexao.prepareStatement(
-                        sqlRecorrencias
-                );
+				double valorAtual = rs.getDouble("valor_atual");
 
-        pstmt.setInt(
-                1,
-                idConta
-        );
+				Date dataTransferencia = rs.getDate("data_transferencia");
 
-        rs =
-                pstmt.executeQuery();
+				String frequencia = rs.getString("frequencia");
 
-        while (rs.next()) {
+				String dataInicioTexto = rs.getString("data_inicio");
 
-            String tipo =
-                    rs.getString(
-                            "tipo_transferencia"
-                    );
+				String dataFimTexto = rs.getString("data_fim");
 
-            /*
-             * Valor da recorrência.
-             *
-             * ESTE é o valor que deve ser usado
-             * para as ocorrências futuras.
-             */
+				int repeticoes = rs.getInt("repeticoes");
 
-            double valorAtual =
-                    rs.getDouble(
-                            "valor_atual"
-                    );
+				int idRecorrencia = rs.getInt("recorrencia_id");
 
-            Date dataTransferencia =
-                    rs.getDate(
-                            "data_transferencia"
-                    );
+				int idCategoria = rs.getInt("categoria_id");
 
-            String frequencia =
-                    rs.getString(
-                            "frequencia"
-                    );
+				String descricao = rs.getString("desc_transferencia");
 
-            String dataInicioTexto =
-                    rs.getString(
-                            "data_inicio"
-                    );
+				String statusOriginal = rs.getString("status_transferencia");
 
-            String dataFimTexto =
-                    rs.getString(
-                            "data_fim"
-                    );
+				LocalDate dataInicio;
 
-            int repeticoes =
-                    rs.getInt(
-                            "repeticoes"
-                    );
+				if (dataInicioTexto != null && !dataInicioTexto.isEmpty()) {
 
-            int idRecorrencia =
-                    rs.getInt(
-                            "recorrencia_id"
-                    );
+					dataInicio = LocalDate.parse(dataInicioTexto);
 
-            int idCategoria =
-                    rs.getInt(
-                            "categoria_id"
-                    );
+				} else {
 
-            String descricao =
-                    rs.getString(
-                            "desc_transferencia"
-                    );
+					dataInicio = dataTransferencia.toLocalDate();
+				}
 
-            String statusOriginal =
-                    rs.getString(
-                            "status_transferencia"
-                    );
+				LocalDate dataFim = null;
 
+				if (dataFimTexto != null && !dataFimTexto.isEmpty()) {
 
-            /*
-             * =================================================
-             * DATA DE INÍCIO
-             * =================================================
-             */
+					dataFim = LocalDate.parse(dataFimTexto);
+				}
 
-            LocalDate dataInicio;
+				LocalDate dataLimite = limite;
 
-            if (dataInicioTexto != null
-                    && !dataInicioTexto.isEmpty()) {
+				if (dataFim != null && dataFim.isBefore(dataLimite)) {
 
-                dataInicio =
-                        LocalDate.parse(
-                                dataInicioTexto
-                        );
+					dataLimite = dataFim;
+				}
 
-            } else {
+				LocalDate dataOcorrencia = dataInicio;
 
-                dataInicio =
-                        dataTransferencia.toLocalDate();
-            }
+				int contador = 0;
 
+				while (!dataOcorrencia.isAfter(dataLimite)) {
 
-            /*
-             * =================================================
-             * DATA FINAL DA RECORRÊNCIA
-             * =================================================
-             */
+					if (repeticoes > 0 && contador >= repeticoes) {
 
-            LocalDate dataFim = null;
+						break;
+					}
 
-            if (dataFimTexto != null
-                    && !dataFimTexto.isEmpty()) {
+					boolean futura = dataOcorrencia.isAfter(hoje);
 
-                dataFim =
-                        LocalDate.parse(
-                                dataFimTexto
-                        );
-            }
+					boolean hojePrevisto = dataOcorrencia.equals(hoje) && "Previsto".equalsIgnoreCase(statusOriginal);
 
+					if (futura || hojePrevisto) {
 
-            /*
-             * A recorrência nunca pode ultrapassar
-             * a data escolhida na previsão.
-             */
+						TransferenciaModel ocorrencia = new TransferenciaModel();
 
-            LocalDate dataLimite =
-                    limite;
+						ocorrencia.setID_Transferencia(rs.getInt("id_transferencia"));
 
-            if (dataFim != null
-                    && dataFim.isBefore(dataLimite)) {
+						ocorrencia.setContaFinanceiraID(idConta);
 
-                dataLimite =
-                        dataFim;
-            }
+						ocorrencia.setCategoriaID(idCategoria);
 
+						ocorrencia.setRecorrenciaID(idRecorrencia);
 
-            /*
-             * =================================================
-             * DATA ORIGINAL
-             * =================================================
-             *
-             * É a primeira ocorrência registrada
-             * na tabela transferencia.
-             */
+						ocorrencia.setTipoTransferencia(tipo);
 
+						ocorrencia.setStatusTransferencia("Previsto");
 
+						ocorrencia.setValorTransferencia(valorAtual);
 
-            /*
-             * =================================================
-             * GERAÇÃO DAS OCORRÊNCIAS
-             * =================================================
-             */
+						ocorrencia.setDataTransferencia(Date.valueOf(dataOcorrencia));
 
-            LocalDate dataOcorrencia =
-                    dataInicio;
+						ocorrencia.setRecorrente(true);
 
-            int contador =
-                    0;
+						ocorrencia.setDescTransferencia(descricao);
 
+						adicionarMovimentacaoNaPrevisao(resultado, ocorrencia);
+					}
 
-            while (!dataOcorrencia.isAfter(dataLimite)) {
+					contador++;
 
-                /*
-                 * -------------------------------------------------
-                 * LIMITE DE REPETIÇÕES
-                 * -------------------------------------------------
-                 *
-                 * 0 = controlado pela data final.
-                 *
-                 * Quando existe um número:
-                 *
-                 * contador 0 = primeira ocorrência
-                 * contador 1 = segunda
-                 * contador 2 = terceira
-                 *
-                 * Portanto o número informado representa
-                 * o total de ocorrências.
-                 */
+					if ("Diaria".equalsIgnoreCase(frequencia) || "Diária".equalsIgnoreCase(frequencia)) {
 
-                if (repeticoes > 0
-                        && contador >= repeticoes) {
+						dataOcorrencia = dataOcorrencia.plusDays(1);
 
-                    break;
-                }
+					} else if ("Semanal".equalsIgnoreCase(frequencia)) {
 
+						dataOcorrencia = dataOcorrencia.plusWeeks(1);
 
-                /*
-                 * =================================================
-                 * VERIFICA SE A OCORRÊNCIA É FUTURA
-                 * =================================================
-                 *
-                 * Ocorrências passadas não entram aqui porque
-                 * já pertencem ao histórico/saldo atual.
-                 */
+					} else if ("Mensal".equalsIgnoreCase(frequencia)) {
 
-                boolean futura =
-                        dataOcorrencia.isAfter(hoje);
+						dataOcorrencia = dataOcorrencia.plusMonths(1);
 
-                boolean hojePrevisto =
-                        dataOcorrencia.equals(hoje)
-                        &&
-                        "Previsto".equalsIgnoreCase(
-                                statusOriginal
-                        );
+					} else if ("Anual".equalsIgnoreCase(frequencia)) {
 
+						dataOcorrencia = dataOcorrencia.plusYears(1);
 
-                if (futura || hojePrevisto) {
+					} else {
 
-                    TransferenciaModel ocorrencia =
-                            new TransferenciaModel();
+						break;
+					}
+				}
+			}
 
+		} catch (SQLException e) {
 
-                    ocorrencia.setID_Transferencia(
-                            rs.getInt(
-                                    "id_transferencia"
-                            )
-                    );
+			e.printStackTrace();
 
-                    ocorrencia.setContaFinanceiraID(
-                            idConta
-                    );
+		} finally {
 
-                    ocorrencia.setCategoriaID(
-                            idCategoria
-                    );
+			Conexao.closeConnection(conexao, pstmt, rs);
+		}
 
-                    ocorrencia.setRecorrenciaID(
-                            idRecorrencia
-                    );
+		double saldoFuturo = saldoAtual + resultado.getEntradasPrevistas() - resultado.getSaidasPrevistas();
 
-                    ocorrencia.setTipoTransferencia(
-                            tipo
-                    );
+		resultado.setSaldoFuturo(saldoFuturo);
 
+		return resultado;
+	}
 
-                    /*
-                     * Toda ocorrência ainda não realizada
-                     * aparece como prevista.
-                     */
+	private void adicionarMovimentacaoNaPrevisao(PrevisaoResultado resultado, TransferenciaModel transferencia) {
 
-                    ocorrencia.setStatusTransferencia(
-                            "Previsto"
-                    );
+		if ("Entrada".equalsIgnoreCase(transferencia.getTipoTransferencia())) {
 
+			resultado.setEntradasPrevistas(resultado.getEntradasPrevistas() + transferencia.getValorTransferencia());
 
-                    /*
-                     * =================================================
-                     * IMPORTANTE:
-                     *
-                     * O valor da ocorrência futura vem de
-                     * r.valor_atual
-                     *
-                     * e NÃO de t.valor_transferencia.
-                     * =================================================
-                     */
+		} else if ("Saida".equalsIgnoreCase(transferencia.getTipoTransferencia())) {
 
-                    ocorrencia.setValorTransferencia(
-                            valorAtual
-                    );
+			resultado.setSaidasPrevistas(resultado.getSaidasPrevistas() + transferencia.getValorTransferencia());
+		}
 
-                    ocorrencia.setDataTransferencia(
-                            Date.valueOf(
-                                    dataOcorrencia
-                            )
-                    );
+		resultado.getMovimentacoes().add(transferencia);
+	}
 
-                    ocorrencia.setRecorrente(
-                            true
-                    );
+	private TransferenciaModel criarTransferenciaDoResultSet(ResultSet rs) throws SQLException {
 
-                    ocorrencia.setDescTransferencia(
-                            descricao
-                    );
+		TransferenciaModel transferencia = new TransferenciaModel();
 
+		transferencia.setID_Transferencia(rs.getInt("id_transferencia"));
 
-                    adicionarMovimentacaoNaPrevisao(
-                            resultado,
-                            ocorrencia
-                    );
-                }
+		transferencia.setContaFinanceiraID(rs.getInt("conta_financeira_id"));
 
+		transferencia.setCategoriaID(rs.getInt("categoria_id"));
 
-                contador++;
+		int recorrenciaID = rs.getInt("recorrencia_id");
 
+		if (rs.wasNull()) {
 
-                /*
-                 * =================================================
-                 * PRÓXIMA OCORRÊNCIA
-                 * =================================================
-                 */
+			transferencia.setRecorrenciaID(null);
 
-                if ("Diaria".equalsIgnoreCase(frequencia)
-                        || "Diária".equalsIgnoreCase(frequencia)) {
+		} else {
 
-                    dataOcorrencia =
-                            dataOcorrencia.plusDays(1);
+			transferencia.setRecorrenciaID(recorrenciaID);
+		}
 
-                } else if ("Semanal".equalsIgnoreCase(frequencia)) {
+		transferencia.setTipoTransferencia(rs.getString("tipo_transferencia"));
 
-                    dataOcorrencia =
-                            dataOcorrencia.plusWeeks(1);
+		transferencia.setStatusTransferencia(rs.getString("status_transferencia"));
 
-                } else if ("Mensal".equalsIgnoreCase(frequencia)) {
+		transferencia.setValorTransferencia(rs.getDouble("valor_transferencia"));
 
-                    dataOcorrencia =
-                            dataOcorrencia.plusMonths(1);
+		transferencia.setDataTransferencia(rs.getDate("data_transferencia"));
 
-                } else if ("Anual".equalsIgnoreCase(frequencia)) {
+		transferencia.setRecorrente(rs.getBoolean("recorrente"));
 
-                    dataOcorrencia =
-                            dataOcorrencia.plusYears(1);
+		transferencia.setDescTransferencia(rs.getString("desc_transferencia"));
 
-                } else {
+		return transferencia;
+	}
 
-                    break;
-                }
-            }
-        }
+	public ArrayList<TransferenciaModel> listarPorUsuario(String cpf) {
 
-    } catch (SQLException e) {
+		ArrayList<TransferenciaModel> lista = new ArrayList<>();
 
-        e.printStackTrace();
+		String sql = "SELECT t.* FROM transferencia t INNER JOIN conta_financeira c "
+				+ "ON t.conta_financeira_id = c.id_conta_financeira WHERE c.usuario_CPF = ? "
+				+ "ORDER BY t.data_transferencia";
 
-    } finally {
+		try {
 
-        Conexao.closeConnection(
-                conexao,
-                pstmt,
-                rs
-        );
-    }
+			conexao = Conexao.getConnection();
 
+			pstmt = conexao.prepareStatement(sql);
 
-    /*
-     * =========================================================
-     * 5. SALDO FUTURO
-     * =========================================================
-     */
+			pstmt.setString(1, cpf);
 
-    double saldoFuturo =
-            saldoAtual
-            + resultado.getEntradasPrevistas()
-            - resultado.getSaidasPrevistas();
+			rs = pstmt.executeQuery();
 
+			while (rs.next()) {
 
-    resultado.setSaldoFuturo(
-            saldoFuturo
-    );
+				TransferenciaModel transferencia = new TransferenciaModel();
 
+				transferencia.setID_Transferencia(rs.getInt("id_transferencia"));
 
-    return resultado;
-}
-      
-    private void adicionarMovimentacaoNaPrevisao(
-            PrevisaoResultado resultado,
-            TransferenciaModel transferencia) {
+				transferencia.setContaFinanceiraID(rs.getInt("conta_financeira_id"));
 
-        if ("Entrada".equalsIgnoreCase(
-                transferencia.getTipoTransferencia())) {
+				transferencia.setCategoriaID(rs.getInt("categoria_id"));
 
-            resultado.setEntradasPrevistas(
-                    resultado.getEntradasPrevistas()
-                    + transferencia.getValorTransferencia()
-            );
+				int recorrenciaID = rs.getInt("recorrencia_id");
 
-        } else if ("Saida".equalsIgnoreCase(
-                transferencia.getTipoTransferencia())) {
+				if (rs.wasNull()) {
 
-            resultado.setSaidasPrevistas(
-                    resultado.getSaidasPrevistas()
-                    + transferencia.getValorTransferencia()
-            );
-        }
+					transferencia.setRecorrenciaID(null);
 
-        resultado.getMovimentacoes().add(
-                transferencia
-        );
-    }
-    
-    private TransferenciaModel criarTransferenciaDoResultSet(
-            ResultSet rs) throws SQLException {
+				} else {
 
-        TransferenciaModel transferencia =
-                new TransferenciaModel();
+					transferencia.setRecorrenciaID(recorrenciaID);
+				}
 
-        transferencia.setID_Transferencia(
-                rs.getInt("id_transferencia")
-        );
+				transferencia.setTipoTransferencia(rs.getString("tipo_transferencia"));
 
-        transferencia.setContaFinanceiraID(
-                rs.getInt("conta_financeira_id")
-        );
+				transferencia.setStatusTransferencia(rs.getString("status_transferencia"));
 
-        transferencia.setCategoriaID(
-                rs.getInt("categoria_id")
-        );
+				transferencia.setValorTransferencia(rs.getDouble("valor_transferencia"));
 
-        int recorrenciaID =
-                rs.getInt("recorrencia_id");
+				transferencia.setDataTransferencia(rs.getDate("data_transferencia"));
 
-        if (rs.wasNull()) {
+				transferencia.setRecorrente(rs.getBoolean("recorrente"));
 
-            transferencia.setRecorrenciaID(
-                    null
-            );
+				transferencia.setDescTransferencia(rs.getString("desc_transferencia"));
 
-        } else {
+				lista.add(transferencia);
+			}
 
-            transferencia.setRecorrenciaID(
-                    recorrenciaID
-            );
-        }
+		} catch (SQLException e) {
 
-        transferencia.setTipoTransferencia(
-                rs.getString(
-                        "tipo_transferencia"
-                )
-        );
+			e.printStackTrace();
 
-        transferencia.setStatusTransferencia(
-                rs.getString(
-                        "status_transferencia"
-                )
-        );
+		} finally {
 
-        transferencia.setValorTransferencia(
-                rs.getDouble(
-                        "valor_transferencia"
-                )
-        );
+			Conexao.closeConnection(conexao, pstmt, rs);
+		}
 
-        transferencia.setDataTransferencia(
-                rs.getDate(
-                        "data_transferencia"
-                )
-        );
+		return lista;
+	}
 
-        transferencia.setRecorrente(
-                rs.getBoolean(
-                        "recorrente"
-                )
-        );
+	public boolean pertenceAoUsuario(int idTransferencia, String cpf) {
 
-        transferencia.setDescTransferencia(
-                rs.getString(
-                        "desc_transferencia"
-                )
-        );
+		String sql = "SELECT t.id_transferencia FROM transferencia t INNER JOIN conta_financeira c "
+				+ "ON t.conta_financeira_id = c.id_conta_financeira WHERE t.id_transferencia = ? "
+				+ "AND c.usuario_CPF = ?";
 
-        return transferencia;
-    }
+		try {
 
-    public ArrayList<TransferenciaModel> listarPorUsuario(
-            String cpf) {
+			conexao = Conexao.getConnection();
 
-        ArrayList<TransferenciaModel> lista =
-                new ArrayList<>();
+			pstmt = conexao.prepareStatement(sql);
 
-        String sql =
-                "SELECT t.* "
-                + "FROM transferencia t "
-                + "INNER JOIN conta_financeira c "
-                + "ON t.conta_financeira_id = c.id_conta_financeira "
-                + "WHERE c.usuario_CPF = ? "
-                + "ORDER BY t.data_transferencia";
+			pstmt.setInt(1, idTransferencia);
 
-        try {
+			pstmt.setString(2, cpf);
 
-            conexao =
-                    Conexao.getConnection();
+			rs = pstmt.executeQuery();
 
-            pstmt =
-                    conexao.prepareStatement(sql);
+			return rs.next();
 
-            pstmt.setString(
-                    1,
-                    cpf
-            );
+		} catch (SQLException e) {
 
-            rs =
-                    pstmt.executeQuery();
+			e.printStackTrace();
 
-            while (rs.next()) {
+			return false;
 
-                TransferenciaModel transferencia =
-                        new TransferenciaModel();
+		} finally {
 
-                transferencia.setID_Transferencia(
-                        rs.getInt(
-                                "id_transferencia"
-                        )
-                );
+			Conexao.closeConnection(conexao, pstmt, rs);
+		}
+	}
 
-                transferencia.setContaFinanceiraID(
-                        rs.getInt(
-                                "conta_financeira_id"
-                        )
-                );
+	public double totalEntradas(int idConta) {
 
-                transferencia.setCategoriaID(
-                        rs.getInt(
-                                "categoria_id"
-                        )
-                );
+		String sql = "SELECT COALESCE(SUM(valor_transferencia), 0) AS total FROM transferencia "
+				+ "WHERE conta_financeira_id = ? AND tipo_transferencia = 'Entrada'";
 
-                int recorrenciaID =
-                        rs.getInt(
-                                "recorrencia_id"
-                        );
+		try {
 
-                if (rs.wasNull()) {
+			conexao = Conexao.getConnection();
+			pstmt = conexao.prepareStatement(sql);
 
-                    transferencia.setRecorrenciaID(
-                            null
-                    );
+			pstmt.setInt(1, idConta);
 
-                } else {
+			rs = pstmt.executeQuery();
 
-                    transferencia.setRecorrenciaID(
-                            recorrenciaID
-                    );
-                }
+			if (rs.next()) {
+				return rs.getDouble("total");
+			}
 
-                transferencia.setTipoTransferencia(
-                        rs.getString(
-                                "tipo_transferencia"
-                        )
-                );
+		} catch (SQLException e) {
 
-                transferencia.setStatusTransferencia(
-                        rs.getString(
-                                "status_transferencia"
-                        )
-                );
+			e.printStackTrace();
 
-                transferencia.setValorTransferencia(
-                        rs.getDouble(
-                                "valor_transferencia"
-                        )
-                );
+		} finally {
 
-                transferencia.setDataTransferencia(
-                        rs.getDate(
-                                "data_transferencia"
-                        )
-                );
+			Conexao.closeConnection(conexao, pstmt, rs);
 
-                transferencia.setRecorrente(
-                        rs.getBoolean(
-                                "recorrente"
-                        )
-                );
+		}
 
-                transferencia.setDescTransferencia(
-                        rs.getString(
-                                "desc_transferencia"
-                        )
-                );
+		return 0.0;
 
-                lista.add(
-                        transferencia
-                );
-            }
+	}
 
-        } catch (SQLException e) {
+	public double totalSaidas(int idConta) {
 
-            e.printStackTrace();
+		String sql = "SELECT COALESCE(SUM(valor_transferencia), 0) AS total FROM transferencia "
+				+ "WHERE conta_financeira_id = ? AND tipo_transferencia = 'Saida'";
 
-        } finally {
+		try {
 
-            Conexao.closeConnection(
-                    conexao,
-                    pstmt,
-                    rs
-            );
-        }
+			conexao = Conexao.getConnection();
+			pstmt = conexao.prepareStatement(sql);
 
-        return lista;
-    }
-    
-    public boolean pertenceAoUsuario(
-            int idTransferencia,
-            String cpf) {
+			pstmt.setInt(1, idConta);
 
-        String sql =
-                "SELECT t.id_transferencia "
-                + "FROM transferencia t "
-                + "INNER JOIN conta_financeira c "
-                + "ON t.conta_financeira_id = c.id_conta_financeira "
-                + "WHERE t.id_transferencia = ? "
-                + "AND c.usuario_CPF = ?";
+			rs = pstmt.executeQuery();
 
-        try {
+			if (rs.next()) {
+				return rs.getDouble("total");
+			}
 
-            conexao =
-                    Conexao.getConnection();
+		} catch (SQLException e) {
 
-            pstmt =
-                    conexao.prepareStatement(sql);
+			e.printStackTrace();
 
-            pstmt.setInt(
-                    1,
-                    idTransferencia
-            );
+		} finally {
 
-            pstmt.setString(
-                    2,
-                    cpf
-            );
+			Conexao.closeConnection(conexao, pstmt, rs);
 
-            rs =
-                    pstmt.executeQuery();
+		}
 
-            return rs.next();
+		return 0.0;
 
-        } catch (SQLException e) {
+	}
 
-            e.printStackTrace();
+	public static class PrevisaoResultado {
 
-            return false;
+		private double saldoAtual;
+		private double entradasPrevistas;
+		private double saidasPrevistas;
+		private double saldoFuturo;
 
-        } finally {
+		private ArrayList<TransferenciaModel> movimentacoes;
 
-            Conexao.closeConnection(
-                    conexao,
-                    pstmt,
-                    rs
-            );
-        }
-    }
-        
-    public double totalEntradas(int idConta) {
+		public PrevisaoResultado() {
+			movimentacoes = new ArrayList<>();
+		}
 
-        String sql = "SELECT COALESCE(SUM(valor_transferencia), 0) "
-                + "AS total "
-                + "FROM transferencia "
-                + "WHERE conta_financeira_id = ? "
-                + "AND tipo_transferencia = 'Entrada'";
+		public double getSaldoAtual() {
+			return saldoAtual;
+		}
 
-        try {
+		public void setSaldoAtual(double saldoAtual) {
+			this.saldoAtual = saldoAtual;
+		}
 
-            conexao = Conexao.getConnection();
-            pstmt = conexao.prepareStatement(sql);
+		public double getEntradasPrevistas() {
+			return entradasPrevistas;
+		}
 
-            pstmt.setInt(1, idConta);
+		public void setEntradasPrevistas(double entradasPrevistas) {
+			this.entradasPrevistas = entradasPrevistas;
+		}
 
-            rs = pstmt.executeQuery();
+		public double getSaidasPrevistas() {
+			return saidasPrevistas;
+		}
 
-            if (rs.next()) {
-                return rs.getDouble("total");
-            }
+		public void setSaidasPrevistas(double saidasPrevistas) {
+			this.saidasPrevistas = saidasPrevistas;
+		}
 
-        } catch (SQLException e) {
+		public double getSaldoFuturo() {
+			return saldoFuturo;
+		}
 
-            e.printStackTrace();
+		public void setSaldoFuturo(double saldoFuturo) {
+			this.saldoFuturo = saldoFuturo;
+		}
 
-        } finally {
+		public ArrayList<TransferenciaModel> getMovimentacoes() {
+			return movimentacoes;
+		}
+	}
 
-            Conexao.closeConnection(conexao, pstmt, rs);
+	public ArrayList<TransferenciaModel> listarComFiltros(String cpfUsuario, Integer idConta, String tipo,
+			String status, Integer categoriaId, String mesInicio, String mesFim) {
 
-        }
+		ArrayList<TransferenciaModel> lista = new ArrayList<>();
 
-        return 0.0;
+		StringBuilder sql = new StringBuilder();
 
-    }
+		sql.append("SELECT t.* FROM transferencia t INNER JOIN conta_financeira c "
+				+ "ON t.conta_financeira_id = c.id_conta_financeira WHERE c.usuario_CPF = ? ");
 
-    public double totalSaidas(int idConta) {
+		ArrayList<Object> parametros = new ArrayList<>();
 
-        String sql = "SELECT COALESCE(SUM(valor_transferencia), 0) "
-                + "AS total FROM transferencia "
-                + "WHERE conta_financeira_id = ? "
-                + "AND tipo_transferencia = 'Saida'";
+		parametros.add(cpfUsuario);
 
-        try {
+		if (idConta != null) {
 
-            conexao = Conexao.getConnection();
-            pstmt = conexao.prepareStatement(sql);
+			sql.append("AND t.conta_financeira_id = ? ");
 
-            pstmt.setInt(1, idConta);
+			parametros.add(idConta);
+		}
 
-            rs = pstmt.executeQuery();
+		if (tipo != null && !tipo.isEmpty()) {
 
-            if (rs.next()) {
-                return rs.getDouble("total");
-            }
+			sql.append("AND t.tipo_transferencia = ? ");
 
-        } catch (SQLException e) {
+			parametros.add(tipo);
+		}
 
-            e.printStackTrace();
+		if (status != null && !status.isEmpty()) {
 
-        } finally {
+			sql.append("AND t.status_transferencia = ? ");
 
-            Conexao.closeConnection(conexao, pstmt, rs);
+			parametros.add(status);
+		}
 
-        }
+		if (categoriaId != null) {
 
-        return 0.0;
+			sql.append("AND t.categoria_id = ? ");
 
-    }
-    
-    public static class PrevisaoResultado {
+			parametros.add(categoriaId);
+		}
 
-        private double saldoAtual;
-        private double entradasPrevistas;
-        private double saidasPrevistas;
-        private double saldoFuturo;
+		if (mesInicio != null && !mesInicio.isEmpty()) {
 
-        private ArrayList<TransferenciaModel> movimentacoes;
+			if (mesFim == null || mesFim.isEmpty()) {
 
-        public PrevisaoResultado() {
-            movimentacoes = new ArrayList<>();
-        }
+				sql.append("AND DATE_FORMAT(t.data_transferencia, '%Y-%m') = ? ");
 
-        public double getSaldoAtual() {
-            return saldoAtual;
-        }
+				parametros.add(mesInicio);
 
-        public void setSaldoAtual(double saldoAtual) {
-            this.saldoAtual = saldoAtual;
-        }
+			}
 
-        public double getEntradasPrevistas() {
-            return entradasPrevistas;
-        }
+			else {
 
-        public void setEntradasPrevistas(double entradasPrevistas) {
-            this.entradasPrevistas = entradasPrevistas;
-        }
+				sql.append("AND DATE_FORMAT(t.data_transferencia, '%Y-%m') >= ? ");
 
-        public double getSaidasPrevistas() {
-            return saidasPrevistas;
-        }
+				parametros.add(mesInicio);
 
-        public void setSaidasPrevistas(double saidasPrevistas) {
-            this.saidasPrevistas = saidasPrevistas;
-        }
+				sql.append("AND DATE_FORMAT(t.data_transferencia, '%Y-%m') <= ? ");
 
-        public double getSaldoFuturo() {
-            return saldoFuturo;
-        }
+				parametros.add(mesFim);
+			}
+		}
 
-        public void setSaldoFuturo(double saldoFuturo) {
-            this.saldoFuturo = saldoFuturo;
-        }
+		sql.append("ORDER BY t.data_transferencia");
 
-        public ArrayList<TransferenciaModel> getMovimentacoes() {
-            return movimentacoes;
-        }
-    }
+		try {
 
-    public ArrayList<TransferenciaModel> listarComFiltros(
-            String cpfUsuario,
-            Integer idConta,
-            String tipo,
-            String status,
-            Integer categoriaId,
-            String mesInicio,
-            String mesFim) {
+			conexao = Conexao.getConnection();
 
-        ArrayList<TransferenciaModel> lista =
-                new ArrayList<>();
+			pstmt = conexao.prepareStatement(sql.toString());
 
+			for (int i = 0; i < parametros.size(); i++) {
 
-        StringBuilder sql =
-                new StringBuilder();
+				Object parametro = parametros.get(i);
 
+				if (parametro instanceof Integer) {
 
-        /*
-         * =====================================================
-         * CONSULTA BASE
-         * =====================================================
-         *
-         * O usuário só recebe movimentações
-         * das próprias contas.
-         */
+					pstmt.setInt(i + 1, (Integer) parametro);
 
-        sql.append(
-                "SELECT t.* "
-                + "FROM transferencia t "
-                + "INNER JOIN conta_financeira c "
-                + "ON t.conta_financeira_id = "
-                + "c.id_conta_financeira "
-                + "WHERE c.usuario_CPF = ? "
-        );
+				} else {
 
+					pstmt.setString(i + 1, String.valueOf(parametro));
+				}
+			}
 
-        ArrayList<Object> parametros =
-                new ArrayList<>();
+			rs = pstmt.executeQuery();
 
+			while (rs.next()) {
 
-        parametros.add(
-                cpfUsuario
-        );
+				lista.add(criarTransferenciaDoResultSet(rs));
+			}
 
+		} catch (SQLException e) {
 
-        /*
-         * =====================================================
-         * CONTA
-         * =====================================================
-         */
+			e.printStackTrace();
 
-        if (idConta != null) {
+		} finally {
 
-            sql.append(
-                    "AND t.conta_financeira_id = ? "
-            );
+			Conexao.closeConnection(conexao, pstmt, rs);
+		}
 
-            parametros.add(
-                    idConta
-            );
-        }
-
-
-        /*
-         * =====================================================
-         * TIPO
-         * =====================================================
-         */
-
-        if (tipo != null &&
-                !tipo.isEmpty()) {
-
-            sql.append(
-                    "AND t.tipo_transferencia = ? "
-            );
-
-            parametros.add(
-                    tipo
-            );
-        }
-
-
-        /*
-         * =====================================================
-         * STATUS
-         * =====================================================
-         */
-
-        if (status != null &&
-                !status.isEmpty()) {
-
-            sql.append(
-                    "AND t.status_transferencia = ? "
-            );
-
-            parametros.add(
-                    status
-            );
-        }
-
-
-        /*
-         * =====================================================
-         * CATEGORIA
-         * =====================================================
-         */
-
-        if (categoriaId != null) {
-
-            sql.append(
-                    "AND t.categoria_id = ? "
-            );
-
-            parametros.add(
-                    categoriaId
-            );
-        }
-
-
-        /*
-         * =====================================================
-         * PERÍODO POR MÊS
-         * =====================================================
-         *
-         * Exemplos:
-         *
-         * mesInicio = 2026-07
-         * mesFim    = vazio
-         *
-         * → somente julho/2026
-         *
-         *
-         * mesInicio = 2026-07
-         * mesFim    = 2026-09
-         *
-         * → julho, agosto e setembro
-         *
-         */
-
-        if (mesInicio != null &&
-                !mesInicio.isEmpty()) {
-
-            /*
-             * =================================================
-             * SOMENTE UM MÊS
-             * =================================================
-             */
-
-            if (mesFim == null ||
-                    mesFim.isEmpty()) {
-
-                sql.append(
-                        "AND DATE_FORMAT("
-                        + "t.data_transferencia, '%Y-%m'"
-                        + ") = ? "
-                );
-
-                parametros.add(
-                        mesInicio
-                );
-
-            }
-
-            /*
-             * =================================================
-             * INTERVALO DE MESES
-             * =================================================
-             */
-
-            else {
-
-                sql.append(
-                        "AND DATE_FORMAT("
-                        + "t.data_transferencia, '%Y-%m'"
-                        + ") >= ? "
-                );
-
-                parametros.add(
-                        mesInicio
-                );
-
-
-                sql.append(
-                        "AND DATE_FORMAT("
-                        + "t.data_transferencia, '%Y-%m'"
-                        + ") <= ? "
-                );
-
-                parametros.add(
-                        mesFim
-                );
-            }
-        }
-
-
-        /*
-         * =====================================================
-         * ORDENAÇÃO
-         * =====================================================
-         */
-
-        sql.append(
-                "ORDER BY t.data_transferencia"
-        );
-
-
-        try {
-
-            conexao =
-                    Conexao.getConnection();
-
-            pstmt =
-                    conexao.prepareStatement(
-                            sql.toString()
-                    );
-
-
-            /*
-             * =================================================
-             * CONFIGURA PARÂMETROS
-             * =================================================
-             */
-
-            for (
-                    int i = 0;
-                    i < parametros.size();
-                    i++
-            ) {
-
-                Object parametro =
-                        parametros.get(i);
-
-
-                if (parametro instanceof Integer) {
-
-                    pstmt.setInt(
-                            i + 1,
-                            (Integer) parametro
-                    );
-
-                } else {
-
-                    pstmt.setString(
-                            i + 1,
-                            String.valueOf(
-                                    parametro
-                            )
-                    );
-                }
-            }
-
-
-            /*
-             * =================================================
-             * EXECUTA
-             * =================================================
-             */
-
-            rs =
-                    pstmt.executeQuery();
-
-
-            while (rs.next()) {
-
-                lista.add(
-                        criarTransferenciaDoResultSet(
-                                rs
-                        )
-                );
-            }
-
-
-        } catch (SQLException e) {
-
-            e.printStackTrace();
-
-        } finally {
-
-            Conexao.closeConnection(
-                    conexao,
-                    pstmt,
-                    rs
-            );
-        }
-
-
-        return lista;
-    }
-  
+		return lista;
+	}
 
 }

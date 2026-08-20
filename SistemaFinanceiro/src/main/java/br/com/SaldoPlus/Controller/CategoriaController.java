@@ -217,7 +217,7 @@ public class CategoriaController extends HttpServlet {
 			if (!usuario.getCPF().equals(categoria.getUsuarioCPF())) {
 
 				request.getSession().setAttribute("erroCategoria",
-						"A categoria selecionada não pertence " + "ao usuário logado.");
+						"A categoria selecionada não pertence ao usuário logado.");
 
 				listar(request, response);
 
@@ -227,7 +227,7 @@ public class CategoriaController extends HttpServlet {
 			if (categoriaDAO.possuiMovimentacoes(id)) {
 
 				request.getSession().setAttribute("erroCategoria", "Não é possível excluir esta categoria "
-						+ "porque existem movimentações vinculadas " + "a ela.");
+						+ "porque existem movimentações vinculadas a ela.");
 
 				listar(request, response);
 

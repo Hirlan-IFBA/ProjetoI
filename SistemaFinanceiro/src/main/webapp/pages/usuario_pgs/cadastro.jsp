@@ -1,325 +1,253 @@
-<%@ page language="java"
-    contentType="text/html; charset=UTF-8"
-    pageEncoding="UTF-8"%>
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+	pageEncoding="UTF-8"%>
 
 <!DOCTYPE html>
 <html lang="pt-BR">
 
 <head>
 
-    <meta charset="UTF-8">
+<meta charset="UTF-8">
 
-    <meta name="viewport"
-        content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Saldo+ | Cadastro</title>
+<title>Saldo+ | Cadastro</title>
 
-    <link rel="stylesheet"
-        href="${pageContext.request.contextPath}/pages/usuario_pgs/auth.css">
+<link rel="stylesheet"
+	href="${pageContext.request.contextPath}/pages/usuario_pgs/auth.css">
 
 </head>
 
 <body>
 
-<%
-    String sucesso = (String) request.getAttribute("sucesso");
-    String erro = (String) request.getAttribute("erro");
-%>
+	<%
+	String sucesso = (String) request.getAttribute("sucesso");
+	String erro = (String) request.getAttribute("erro");
+	%>
 
 
-<!-- =========================================================
+	<!-- =========================================================
      MODAL DE SUCESSO
 ========================================================= -->
 
-<% if (sucesso != null) { %>
+	<%
+	if (sucesso != null) {
+	%>
 
-<div class="modal-overlay" id="modal">
+	<div class="modal-overlay" id="modal">
 
-    <div class="modal-box">
+		<div class="modal-box">
 
-        <div class="modal-icon success">
-            ✓
-        </div>
+			<div class="modal-icon success">✓</div>
 
-        <h2>Cadastro realizado!</h2>
+			<h2>Cadastro realizado!</h2>
 
-        <p>
-            <%= sucesso %>
-        </p>
+			<p>
+				<%=sucesso%>
+			</p>
 
-        <button
-            type="button"
-            class="modal-button"
-            onclick="fecharModal()">
+			<button type="button" class="modal-button" onclick="fecharModal()">
 
-            OK
+				OK</button>
 
-        </button>
+		</div>
 
-    </div>
+	</div>
 
-</div>
-
-<% } %>
+	<%
+	}
+	%>
 
 
-<!-- =========================================================
+	<!-- =========================================================
      MODAL DE ERRO
 ========================================================= -->
 
-<% if (erro != null) { %>
+	<%
+	if (erro != null) {
+	%>
 
-<div class="modal-overlay" id="modal">
+	<div class="modal-overlay" id="modal">
 
-    <div class="modal-box">
+		<div class="modal-box">
 
-        <div class="modal-icon error">
-            !
-        </div>
+			<div class="modal-icon error">!</div>
 
-        <h2>Não foi possível realizar o cadastro</h2>
+			<h2>Não foi possível realizar o cadastro</h2>
 
-        <p>
-            <%= erro %>
-        </p>
+			<p>
+				<%=erro%>
+			</p>
 
-        <button
-            type="button"
-            class="modal-button error-button"
-            onclick="fecharModal()">
+			<button type="button" class="modal-button error-button"
+				onclick="fecharModal()">OK</button>
 
-            OK
+		</div>
 
-        </button>
+	</div>
 
-    </div>
-
-</div>
-
-<% } %>
+	<%
+	}
+	%>
 
 
-<!-- =========================================================
+	<!-- =========================================================
      PÁGINA
 ========================================================= -->
 
-<div class="auth-container">
+	<div class="auth-container">
 
 
-    <!-- =====================================================
+		<!-- =====================================================
          LADO ESQUERDO
     ====================================================== -->
 
-    <section class="auth-info">
+		<section class="auth-info">
 
-        <div class="logo">
+			<div class="logo">
 
-            <h1>
-                Saldo<span>+</span>
-            </h1>
+				<h1>
+					Saldo<span>+</span>
+				</h1>
 
-            <p>
-                Controle seu presente.
-                Planeje seu futuro.
-            </p>
+				<p>Controle seu presente. Planeje seu futuro.</p>
 
-        </div>
+			</div>
 
 
-        <div class="info-content">
+			<div class="info-content">
 
-            <h2>
-                Comece a organizar suas finanças
-            </h2>
+				<h2>Comece a organizar suas finanças</h2>
 
-            <p>
-                Crie sua conta no Saldo+ e tenha
-                mais controle sobre suas movimentações,
-                seu saldo e sua previsão financeira.
-            </p>
+				<p>Crie sua conta no Saldo+ e tenha mais controle sobre suas
+					movimentações, seu saldo e sua previsão financeira.</p>
 
-        </div>
+			</div>
 
-    </section>
+		</section>
 
 
-    <!-- =====================================================
+		<!-- =====================================================
          LADO DIREITO
     ====================================================== -->
 
-    <section class="auth-box">
+		<section class="auth-box">
 
-        <div class="form-card">
-
-
-            <h2>Criar conta</h2>
-
-            <p class="subtitle">
-                Preencha seus dados para começar
-            </p>
+			<div class="form-card">
 
 
-            <!-- =================================================
+				<h2>Criar conta</h2>
+
+				<p class="subtitle">Preencha seus dados para começar</p>
+
+
+				<!-- =================================================
                  FORMULÁRIO DE CADASTRO
             ================================================== -->
 
-            <form
-                action="${pageContext.request.contextPath}/UsuarioController"
-                method="post">
+				<form action="${pageContext.request.contextPath}/UsuarioController"
+					method="post">
 
-                <input
-                    type="hidden"
-                    name="action"
-                    value="cadastrar">
+					<input type="hidden" name="action" value="cadastrar">
 
 
-                <!-- NOME -->
+					<!-- NOME -->
 
-                <div class="input-group">
+					<div class="input-group">
 
-                    <label for="nome">
-                        Nome completo
-                    </label>
+						<label for="nome"> Nome completo </label> <input type="text"
+							id="nome" name="nome" placeholder="Digite seu nome completo"
+							value="<%=request.getParameter("nome") != null ? request.getParameter("nome") : ""%>"
+							required>
 
-                    <input
-                        type="text"
-                        id="nome"
-                        name="nome"
-                        placeholder="Digite seu nome completo"
-                        value="<%= request.getParameter("nome") != null ? request.getParameter("nome") : "" %>"
-                        required>
-
-                </div>
+					</div>
 
 
-                <!-- CPF -->
+					<!-- CPF -->
 
-                <div class="input-group">
+					<div class="input-group">
 
-                    <label for="cpf">
-                        CPF
-                    </label>
+						<label for="cpf"> CPF </label> <input type="text" id="cpf"
+							name="cpf" placeholder="Digite seu CPF" maxlength="14"
+							value="<%=request.getParameter("cpf") != null ? request.getParameter("cpf") : ""%>"
+							required>
 
-                    <input
-                        type="text"
-                        id="cpf"
-                        name="cpf"
-                        placeholder="Digite seu CPF"
-                        maxlength="14"
-                        value="<%= request.getParameter("cpf") != null ? request.getParameter("cpf") : "" %>"
-                        required>
-
-                </div>
+					</div>
 
 
-                <!-- EMAIL -->
+					<!-- EMAIL -->
 
-                <div class="input-group">
+					<div class="input-group">
 
-                    <label for="email">
-                        E-mail
-                    </label>
+						<label for="email"> E-mail </label> <input type="email" id="email"
+							name="email" placeholder="Digite seu e-mail"
+							value="<%=request.getParameter("email") != null ? request.getParameter("email") : ""%>"
+							required>
 
-                    <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        placeholder="Digite seu e-mail"
-                        value="<%= request.getParameter("email") != null ? request.getParameter("email") : "" %>"
-                        required>
-
-                </div>
+					</div>
 
 
-                <!-- SENHA -->
+					<!-- SENHA -->
 
-                <div class="input-group">
+					<div class="input-group">
 
-                    <label for="senha">
-                        Senha
-                    </label>
+						<label for="senha"> Senha </label> <input type="password"
+							id="senha" name="senha" placeholder="Crie uma senha" required>
 
-                    <input
-                        type="password"
-                        id="senha"
-                        name="senha"
-                        placeholder="Crie uma senha"
-                        required>
-
-                </div>
+					</div>
 
 
-                <!-- CONFIRMAR SENHA -->
+					<!-- CONFIRMAR SENHA -->
 
-                <div class="input-group">
+					<div class="input-group">
 
-                    <label for="confirmarSenha">
-                        Confirmar senha
-                    </label>
+						<label for="confirmarSenha"> Confirmar senha </label> <input
+							type="password" id="confirmarSenha" name="confirmarSenha"
+							placeholder="Digite a senha novamente" required>
 
-                    <input
-                        type="password"
-                        id="confirmarSenha"
-                        name="confirmarSenha"
-                        placeholder="Digite a senha novamente"
-                        required>
-
-                </div>
+					</div>
 
 
-                <!-- BOTÃO -->
+					<!-- BOTÃO -->
 
-                <button
-                    type="submit"
-                    class="btn-primary">
+					<button type="submit" class="btn-primary">Cadastrar</button>
 
-                    Cadastrar
-
-                </button>
-
-            </form>
+				</form>
 
 
-            <!-- =================================================
+				<!-- =================================================
                  VOLTAR PARA LOGIN
             ================================================== -->
 
-            <p class="redirect">
+				<p class="redirect">
 
-                Já possui uma conta?
+					Já possui uma conta? <a
+						href="${pageContext.request.contextPath}/pages/usuario_pgs/acesso.jsp">
 
-                <a
-                    href="${pageContext.request.contextPath}/pages/usuario_pgs/acesso.jsp">
+						Entrar </a>
 
-                    Entrar
-
-                </a>
-
-            </p>
+				</p>
 
 
-        </div>
+			</div>
 
-    </section>
+		</section>
 
-</div>
+	</div>
 
 
-<script>
+	<script>
+		function fecharModal() {
 
-function fecharModal() {
+			const modal = document.getElementById("modal");
 
-    const modal = document.getElementById("modal");
+			if (modal) {
 
-    if (modal) {
+				modal.remove();
 
-        modal.remove();
+			}
 
-    }
-
-}
-
-</script>
+		}
+	</script>
 
 </body>
 

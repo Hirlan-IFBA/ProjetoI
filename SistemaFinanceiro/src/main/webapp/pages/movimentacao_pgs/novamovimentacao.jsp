@@ -177,8 +177,7 @@ String erro = (String) request.getAttribute("erro");
 				</div>
 
 
-				<form
-					action="<%=request.getContextPath()%>/TransferenciaController"
+				<form action="<%=request.getContextPath()%>/TransferenciaController"
 					method="post">
 
 					<input type="hidden" name="action" value="adicionar">

@@ -100,6 +100,12 @@ public class UsuarioController extends HttpServlet {
 
 		String cpf = request.getParameter("cpf");
 
+		if (cpf == null) {
+			cpf = "";
+		}
+
+		cpf = cpf.replaceAll("\\D", "");
+
 		String nome = request.getParameter("nome");
 
 		String email = request.getParameter("email");
@@ -117,6 +123,24 @@ public class UsuarioController extends HttpServlet {
 			return;
 		}
 
+		if (cpf.length() != 11) {
+
+			request.setAttribute("erro", "O CPF deve possuir 11 dígitos.");
+
+			request.getRequestDispatcher(CADASTRO).forward(request, response);
+
+			return;
+		}
+
+		if (usuarioDAO.existeCPF(cpf)) {
+
+			request.setAttribute("erro", "Este CPF já está cadastrado.");
+
+			request.getRequestDispatcher("/pages/usuario_pgs/cadastro.jsp").forward(request, response);
+
+			return;
+		}
+
 		UsuarioModel usuario = new UsuarioModel();
 
 		usuario.setCPF(cpf);
@@ -129,13 +153,13 @@ public class UsuarioController extends HttpServlet {
 		if (cadastrado) {
 
 			request.setAttribute("sucesso",
-					"Cadastro realizado com sucesso! " + "Agora você já pode entrar na sua conta.");
+					"Cadastro realizado com sucesso! Agora você já pode entrar na sua conta.");
 
 			request.getRequestDispatcher(ACESSO).forward(request, response);
 
 		} else {
 
-			request.setAttribute("erro", "Não foi possível realizar o cadastro. " + "Verifique se o CPF ou e-mail "
+			request.setAttribute("erro", "Não foi possível realizar o cadastro. Verifique se o CPF ou e-mail "
 					+ "já estão cadastrados.");
 
 			request.getRequestDispatcher(CADASTRO).forward(request, response);
@@ -243,4 +267,5 @@ public class UsuarioController extends HttpServlet {
 
 		response.sendRedirect(request.getContextPath() + ACESSO);
 	}
+
 }

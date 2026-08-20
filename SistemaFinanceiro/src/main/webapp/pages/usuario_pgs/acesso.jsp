@@ -1,270 +1,209 @@
-<%@ page language="java"
-    contentType="text/html; charset=UTF-8"
-    pageEncoding="UTF-8"%>
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+	pageEncoding="UTF-8"%>
 
 <!DOCTYPE html>
 <html lang="pt-BR">
 
 <head>
 
-    <meta charset="UTF-8">
+<meta charset="UTF-8">
 
-    <meta name="viewport"
-        content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Saldo+ | Login</title>
+<title>Saldo+ | Login</title>
 
-    <link rel="stylesheet"
-        href="${pageContext.request.contextPath}/pages/usuario_pgs/auth.css">
+<link rel="stylesheet"
+	href="${pageContext.request.contextPath}/pages/usuario_pgs/auth.css">
 
 </head>
 
 <body>
 
-<%
-    String sucesso = (String) request.getAttribute("sucesso");
-    String erro = (String) request.getAttribute("erro");
-%>
+	<%
+	String sucesso = (String) request.getAttribute("sucesso");
+	String erro = (String) request.getAttribute("erro");
+	%>
 
 
-<!-- =========================================================
+	<!-- =========================================================
      MODAL DE SUCESSO
 ========================================================= -->
 
-<% if (sucesso != null) { %>
+	<%
+	if (sucesso != null) {
+	%>
 
-<div class="modal-overlay" id="modal">
+	<div class="modal-overlay" id="modal">
 
-    <div class="modal-box">
+		<div class="modal-box">
 
-        <div class="modal-icon success">
-            ✓
-        </div>
+			<div class="modal-icon success">✓</div>
 
-        <h2>Sucesso!</h2>
+			<h2>Sucesso!</h2>
 
-        <p>
-            <%= sucesso %>
-        </p>
+			<p>
+				<%=sucesso%>
+			</p>
 
-        <button
-            type="button"
-            class="modal-button"
-            onclick="fecharModal()">
+			<button type="button" class="modal-button" onclick="fecharModal()">
 
-            OK
+				OK</button>
 
-        </button>
+		</div>
 
-    </div>
+	</div>
 
-</div>
-
-<% } %>
+	<%
+	}
+	%>
 
 
-<!-- =========================================================
+	<!-- =========================================================
      MODAL DE ERRO
 ========================================================= -->
 
-<% if (erro != null) { %>
+	<%
+	if (erro != null) {
+	%>
 
-<div class="modal-overlay" id="modal">
+	<div class="modal-overlay" id="modal">
 
-    <div class="modal-box">
+		<div class="modal-box">
 
-        <div class="modal-icon error">
-            !
-        </div>
+			<div class="modal-icon error">!</div>
 
-        <h2>Não foi possível realizar a operação</h2>
+			<h2>Não foi possível realizar a operação</h2>
 
-        <p>
-            <%= erro %>
-        </p>
+			<p>
+				<%=erro%>
+			</p>
 
-        <button
-            type="button"
-            class="modal-button error-button"
-            onclick="fecharModal()">
+			<button type="button" class="modal-button error-button"
+				onclick="fecharModal()">OK</button>
 
-            OK
+		</div>
 
-        </button>
+	</div>
 
-    </div>
-
-</div>
-
-<% } %>
+	<%
+	}
+	%>
 
 
-<!-- =========================================================
+	<!-- =========================================================
      PÁGINA DE LOGIN
 ========================================================= -->
 
-<div class="auth-container">
+	<div class="auth-container">
 
 
-    <!-- LADO ESQUERDO -->
+		<!-- LADO ESQUERDO -->
 
-    <section class="auth-info">
+		<section class="auth-info">
 
-        <div class="logo">
+			<div class="logo">
 
-            <h1>
-                Saldo<span>+</span>
-            </h1>
+				<h1>
+					Saldo<span>+</span>
+				</h1>
 
-            <p>
-                Controle seu presente.
-                Planeje seu futuro.
-            </p>
+				<p>Controle seu presente. Planeje seu futuro.</p>
 
-        </div>
+			</div>
 
 
-        <div class="info-content">
+			<div class="info-content">
 
-            <h2>
-                Organize suas finanças de forma simples
-            </h2>
+				<h2>Organize suas finanças de forma simples</h2>
 
-            <p>
-                Acesse sua conta para controlar
-                movimentações, acompanhar seu saldo
-                atual e visualizar sua previsão
-                de saldo futuro.
-            </p>
+				<p>Acesse sua conta para controlar movimentações, acompanhar seu
+					saldo atual e visualizar sua previsão de saldo futuro.</p>
 
-        </div>
+			</div>
 
-    </section>
+		</section>
 
 
-    <!-- LADO DIREITO -->
+		<!-- LADO DIREITO -->
 
-    <section class="auth-box">
+		<section class="auth-box">
 
-        <div class="form-card">
+			<div class="form-card">
 
 
-            <h2>Entrar</h2>
+				<h2>Entrar</h2>
 
-            <p class="subtitle">
-                Acesse sua conta do Saldo+
-            </p>
+				<p class="subtitle">Acesse sua conta do Saldo+</p>
 
 
-            <!-- LOGIN -->
+				<!-- LOGIN -->
 
-            <form
-                action="${pageContext.request.contextPath}/UsuarioController"
-                method="post">
+				<form action="${pageContext.request.contextPath}/UsuarioController"
+					method="post">
 
-                <input
-                    type="hidden"
-                    name="action"
-                    value="login">
+					<input type="hidden" name="action" value="login">
 
 
-                <div class="input-group">
+					<div class="input-group">
 
-                    <label for="email">
-                        E-mail
-                    </label>
+						<label for="email"> E-mail </label> <input type="email" id="email"
+							name="email" placeholder="Digite seu e-mail" required>
 
-                    <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        placeholder="Digite seu e-mail"
-                        required>
+					</div>
 
-                </div>
 
+					<div class="input-group">
 
-                <div class="input-group">
+						<label for="senha"> Senha </label> <input type="password"
+							id="senha" name="senha" placeholder="Digite sua senha" required>
 
-                    <label for="senha">
-                        Senha
-                    </label>
+					</div>
 
-                    <input
-                        type="password"
-                        id="senha"
-                        name="senha"
-                        placeholder="Digite sua senha"
-                        required>
 
-                </div>
+					<div class="form-options">
 
+						<label> <input type="checkbox" name="lembrar">
 
-                <div class="form-options">
+							Lembrar-me
 
-                    <label>
+						</label> <a href="#"> Esqueci minha senha </a>
 
-                        <input
-                            type="checkbox"
-                            name="lembrar">
+					</div>
 
-                        Lembrar-me
 
-                    </label>
+					<button type="submit" class="btn-primary">Entrar</button>
 
+				</form>
 
-                    <a href="#">
-                        Esqueci minha senha
-                    </a>
 
-                </div>
+				<p class="redirect">
 
+					Ainda não tem conta? <a
+						href="${pageContext.request.contextPath}/pages/usuario_pgs/cadastro.jsp">
 
-                <button
-                    type="submit"
-                    class="btn-primary">
+						Cadastre-se </a>
 
-                    Entrar
+				</p>
 
-                </button>
 
-            </form>
+			</div>
 
+		</section>
 
-            <p class="redirect">
+	</div>
 
-                Ainda não tem conta?
 
-                <a
-                    href="${pageContext.request.contextPath}/pages/usuario_pgs/cadastro.jsp">
+	<script>
+		function fecharModal() {
 
-                    Cadastre-se
+			const modal = document.getElementById("modal");
 
-                </a>
+			if (modal) {
+				modal.remove();
+			}
 
-            </p>
-
-
-        </div>
-
-    </section>
-
-</div>
-
-
-<script>
-
-function fecharModal() {
-
-    const modal = document.getElementById("modal");
-
-    if (modal) {
-        modal.remove();
-    }
-
-}
-
-</script>
+		}
+	</script>
 
 </body>
 

@@ -10,292 +10,276 @@ import br.com.SaldoPlus.Model.UsuarioModel;
 
 public class UsuarioDAO {
 
-    private Connection conexao = null;
-    private PreparedStatement pstmt = null;
-    private ResultSet rs = null;
+	private Connection conexao = null;
+	private PreparedStatement pstmt = null;
+	private ResultSet rs = null;
 
-   
-    public boolean cadastrar(UsuarioModel usuario) {
+	public boolean cadastrar(UsuarioModel usuario) {
 
-        String sql = "INSERT INTO usuario (CPF, nome, email, senha) VALUES (?, ?, ?, ?)";
+		String sql = "INSERT INTO usuario (CPF, nome, email, senha) VALUES (?, ?, ?, ?)";
 
-        try {
+		try {
 
-            conexao = Conexao.getConnection();
-            pstmt = conexao.prepareStatement(sql);
+			conexao = Conexao.getConnection();
+			pstmt = conexao.prepareStatement(sql);
 
-            pstmt.setString(1, usuario.getCPF());
-            pstmt.setString(2, usuario.getNome());
-            pstmt.setString(3, usuario.getEmail());
-            pstmt.setString(4, usuario.getSenha());
+			pstmt.setString(1, usuario.getCPF());
+			pstmt.setString(2, usuario.getNome());
+			pstmt.setString(3, usuario.getEmail());
+			pstmt.setString(4, usuario.getSenha());
 
-            pstmt.executeUpdate();
+			pstmt.executeUpdate();
 
-            return true;
+			return true;
 
-        } catch (SQLException e) {
+		} catch (SQLException e) {
 
-            e.printStackTrace();
-            return false;
+			e.printStackTrace();
+			return false;
 
-        } finally {
+		} finally {
 
-            Conexao.closeConnection(conexao, pstmt);
+			Conexao.closeConnection(conexao, pstmt, null);
 
-        }
+		}
 
-    }
+	}
 
-    public UsuarioModel login(String email, String senha) {
+	public UsuarioModel login(String email, String senha) {
 
-        String sql = "SELECT * FROM usuario WHERE email = ? AND senha = ?";
+		String sql = "SELECT * FROM usuario WHERE email = ? AND senha = ?";
 
-        try {
+		try {
 
-            conexao = Conexao.getConnection();
-            pstmt = conexao.prepareStatement(sql);
+			conexao = Conexao.getConnection();
+			pstmt = conexao.prepareStatement(sql);
 
-            pstmt.setString(1, email);
-            pstmt.setString(2, senha);
+			pstmt.setString(1, email);
+			pstmt.setString(2, senha);
 
-            rs = pstmt.executeQuery();
+			rs = pstmt.executeQuery();
 
-            if (rs.next()) {
+			if (rs.next()) {
 
-                UsuarioModel usuario = new UsuarioModel();
+				UsuarioModel usuario = new UsuarioModel();
 
-                usuario.setCPF(rs.getString("CPF"));
-                usuario.setNome(rs.getString("nome"));
-                usuario.setEmail(rs.getString("email"));
-                usuario.setSenha(rs.getString("senha"));
+				usuario.setCPF(rs.getString("CPF"));
+				usuario.setNome(rs.getString("nome"));
+				usuario.setEmail(rs.getString("email"));
+				usuario.setSenha(rs.getString("senha"));
 
-                return usuario;
+				return usuario;
 
-            }
+			}
 
-        } catch (SQLException e) {
+		} catch (SQLException e) {
 
-            e.printStackTrace();
+			e.printStackTrace();
 
-        } finally {
+		} finally {
 
-            Conexao.closeConnection(conexao, pstmt, rs);
+			Conexao.closeConnection(conexao, pstmt, rs);
 
-        }
+		}
 
-        return null;
+		return null;
 
-    }
+	}
 
+	public UsuarioModel buscarCPF(String cpf) {
 
-    public UsuarioModel buscarCPF(String cpf) {
+		String sql = "SELECT * FROM usuario WHERE CPF = ?";
 
-        String sql = "SELECT * FROM usuario WHERE CPF = ?";
+		try {
 
-        try {
+			conexao = Conexao.getConnection();
+			pstmt = conexao.prepareStatement(sql);
 
-            conexao = Conexao.getConnection();
-            pstmt = conexao.prepareStatement(sql);
+			pstmt.setString(1, cpf);
 
-            pstmt.setString(1, cpf);
+			rs = pstmt.executeQuery();
 
-            rs = pstmt.executeQuery();
+			if (rs.next()) {
 
-            if (rs.next()) {
+				UsuarioModel usuario = new UsuarioModel();
 
-                UsuarioModel usuario = new UsuarioModel();
+				usuario.setCPF(rs.getString("CPF"));
+				usuario.setNome(rs.getString("nome"));
+				usuario.setEmail(rs.getString("email"));
+				usuario.setSenha(rs.getString("senha"));
 
-                usuario.setCPF(rs.getString("CPF"));
-                usuario.setNome(rs.getString("nome"));
-                usuario.setEmail(rs.getString("email"));
-                usuario.setSenha(rs.getString("senha"));
+				return usuario;
 
-                return usuario;
+			}
 
-            }
+		} catch (SQLException e) {
 
-        } catch (SQLException e) {
+			e.printStackTrace();
 
-            e.printStackTrace();
+		} finally {
 
-        } finally {
+			Conexao.closeConnection(conexao, pstmt, rs);
 
-            Conexao.closeConnection(conexao, pstmt, rs);
+		}
 
-        }
+		return null;
 
-        return null;
+	}
 
-    }
+	public boolean atualizar(UsuarioModel usuario) {
 
+		String sql = "UPDATE usuario SET nome = ?, email = ?, senha = ? WHERE CPF = ?";
 
-    public boolean atualizar(UsuarioModel usuario) {
+		try {
 
-        String sql = "UPDATE usuario SET nome = ?, email = ?, senha = ? WHERE CPF = ?";
+			conexao = Conexao.getConnection();
+			pstmt = conexao.prepareStatement(sql);
 
-        try {
+			pstmt.setString(1, usuario.getNome());
+			pstmt.setString(2, usuario.getEmail());
+			pstmt.setString(3, usuario.getSenha());
+			pstmt.setString(4, usuario.getCPF());
 
-            conexao = Conexao.getConnection();
-            pstmt = conexao.prepareStatement(sql);
+			pstmt.executeUpdate();
 
-            pstmt.setString(1, usuario.getNome());
-            pstmt.setString(2, usuario.getEmail());
-            pstmt.setString(3, usuario.getSenha());
-            pstmt.setString(4, usuario.getCPF());
+			return true;
 
-            pstmt.executeUpdate();
+		} catch (SQLException e) {
 
-            return true;
+			e.printStackTrace();
+			return false;
 
-        } catch (SQLException e) {
+		} finally {
 
-            e.printStackTrace();
-            return false;
+			Conexao.closeConnection(conexao, pstmt, null);
 
-        } finally {
+		}
 
-            Conexao.closeConnection(conexao, pstmt);
+	}
 
-        }
+	public boolean excluir(String cpf) {
 
-    }
+		String sql = "DELETE FROM usuario WHERE CPF = ?";
 
-  
-    public boolean excluir(String cpf) {
+		try {
 
-        String sql = "DELETE FROM usuario WHERE CPF = ?";
+			conexao = Conexao.getConnection();
+			pstmt = conexao.prepareStatement(sql);
 
-        try {
+			pstmt.setString(1, cpf);
 
-            conexao = Conexao.getConnection();
-            pstmt = conexao.prepareStatement(sql);
+			pstmt.executeUpdate();
 
-            pstmt.setString(1, cpf);
+			return true;
 
-            pstmt.executeUpdate();
+		} catch (SQLException e) {
 
-            return true;
+			e.printStackTrace();
+			return false;
 
-        } catch (SQLException e) {
+		} finally {
 
-            e.printStackTrace();
-            return false;
+			Conexao.closeConnection(conexao, pstmt, null);
 
-        } finally {
+		}
 
-            Conexao.closeConnection(conexao, pstmt);
+	}
 
-        }
+	public boolean alterarSenha(String cpf, String senhaAtual, String novaSenha) {
 
-    }
-    
-    public boolean alterarSenha(
-            String cpf,
-            String senhaAtual,
-            String novaSenha) {
+		String sqlVerificar = "SELECT senha " + "FROM usuario " + "WHERE CPF = ?";
 
-        String sqlVerificar =
-                "SELECT senha "
-                + "FROM usuario "
-                + "WHERE CPF = ?";
+		String senhaBanco = null;
 
-        String senhaBanco = null;
+		try {
 
-        try {
+			conexao = Conexao.getConnection();
 
-            conexao = Conexao.getConnection();
+			pstmt = conexao.prepareStatement(sqlVerificar);
 
-            pstmt = conexao.prepareStatement(
-                    sqlVerificar
-            );
+			pstmt.setString(1, cpf);
 
-            pstmt.setString(
-                    1,
-                    cpf
-            );
+			rs = pstmt.executeQuery();
 
-            rs = pstmt.executeQuery();
+			if (rs.next()) {
 
-            if (rs.next()) {
+				senhaBanco = rs.getString("senha");
 
-                senhaBanco =
-                        rs.getString("senha");
+			} else {
 
-            } else {
+				return false;
+			}
 
-                return false;
-            }
+		} catch (SQLException e) {
 
-        } catch (SQLException e) {
+			e.printStackTrace();
 
-            e.printStackTrace();
+			return false;
 
-            return false;
+		} finally {
 
-        } finally {
+			Conexao.closeConnection(conexao, pstmt, rs);
+		}
 
-            Conexao.closeConnection(
-                    conexao,
-                    pstmt,
-                    rs
-            );
-        }
 
+		if (!senhaBanco.equals(senhaAtual)) {
 
-        /*
-         * Verifica a senha atual.
-         */
+			return false;
+		}
 
-        if (!senhaBanco.equals(senhaAtual)) {
 
-            return false;
-        }
+		String sqlAtualizar = "UPDATE usuario " + "SET senha = ? " + "WHERE CPF = ?";
 
+		try {
 
-        /*
-         * Atualiza a senha.
-         */
+			conexao = Conexao.getConnection();
 
-        String sqlAtualizar =
-                "UPDATE usuario "
-                + "SET senha = ? "
-                + "WHERE CPF = ?";
+			pstmt = conexao.prepareStatement(sqlAtualizar);
 
-        try {
+			pstmt.setString(1, novaSenha);
 
-            conexao =
-                    Conexao.getConnection();
+			pstmt.setString(2, cpf);
 
-            pstmt =
-                    conexao.prepareStatement(
-                            sqlAtualizar
-                    );
+			return pstmt.executeUpdate() > 0;
 
-            pstmt.setString(
-                    1,
-                    novaSenha
-            );
+		} catch (SQLException e) {
 
-            pstmt.setString(
-                    2,
-                    cpf
-            );
+			e.printStackTrace();
 
-            return pstmt.executeUpdate() > 0;
+			return false;
 
-        } catch (SQLException e) {
+		} finally {
 
-            e.printStackTrace();
+			Conexao.closeConnection(conexao, pstmt, null);
+		}
+	}
 
-            return false;
+	public boolean existeCPF(String cpf) {
 
-        } finally {
+		String sql = "SELECT CPF FROM usuario WHERE CPF = ?";
 
-            Conexao.closeConnection(
-                    conexao,
-                    pstmt
-            );
-        }
-    }
+		try {
+
+			conexao = Conexao.getConnection();
+
+			pstmt = conexao.prepareStatement(sql);
+
+			pstmt.setString(1, cpf);
+
+			rs = pstmt.executeQuery();
+
+			return rs.next();
+
+		} catch (SQLException e) {
+
+			e.printStackTrace();
+
+			return false;
+
+		} finally {
+
+			Conexao.closeConnection(conexao, pstmt, rs);
+		}
+	}
 
 }

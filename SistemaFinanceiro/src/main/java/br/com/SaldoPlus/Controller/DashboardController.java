@@ -11,6 +11,8 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import java.util.HashMap;
+import java.util.Map;
 
 import br.com.SaldoPlus.DAO.ContaFinanceiraDAO;
 import br.com.SaldoPlus.DAO.TransferenciaDAO;
@@ -60,6 +62,19 @@ public class DashboardController extends HttpServlet {
 			String cpf = usuario.getCPF();
 
 			ArrayList<ContaFinanceiraModel> contas = contaFinanceiraDAO.listar(cpf);
+
+			Map<Integer, Double> saldosContas = new HashMap<>();
+
+			for (ContaFinanceiraModel conta : contas) {
+
+				int idConta = conta.getID_ContaFinanceira();
+
+				double saldoConta = transferenciaDAO.calcularSaldoAtual(idConta);
+
+				saldosContas.put(idConta, saldoConta);
+			}
+
+			request.setAttribute("saldosContas", saldosContas);
 
 			request.setAttribute("contas", contas);
 

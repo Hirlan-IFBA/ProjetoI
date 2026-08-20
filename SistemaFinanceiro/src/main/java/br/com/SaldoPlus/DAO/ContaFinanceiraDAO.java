@@ -11,275 +11,248 @@ import br.com.SaldoPlus.Model.ContaFinanceiraModel;
 
 public class ContaFinanceiraDAO {
 
-    private Connection conexao = null;
-    private PreparedStatement pstmt = null;
-    private ResultSet rs = null;
+	private Connection conexao = null;
+	private PreparedStatement pstmt = null;
+	private ResultSet rs = null;
 
-    
-    public boolean cadastrar(ContaFinanceiraModel conta) {
+	public boolean cadastrar(ContaFinanceiraModel conta) {
 
-        String sql = "INSERT INTO conta_financeira "
-                + "(usuario_CPF, nome_conta, tipo_conta, saldo_inicial, banco, ativa) "
-                + "VALUES (?, ?, ?, ?, ?, ?)";
+		String sql = "INSERT INTO conta_financeira "
+				+ "(usuario_CPF, nome_conta, tipo_conta, saldo_inicial, banco, ativa) VALUES (?, ?, ?, ?, ?, ?)";
 
-        try {
+		try {
 
-            System.out.println("====================================");
-            System.out.println("DAO - CADASTRANDO CONTA");
-            System.out.println("CPF: " + conta.getUsuarioCPF());
-            System.out.println("Nome: " + conta.getNomeConta());
-            System.out.println("Tipo: " + conta.getTipoConta());
-            System.out.println("Saldo: " + conta.getSaldoInicial());
-            System.out.println("Banco: " + conta.getBanco());
-            System.out.println("Ativa: " + conta.isAtiva());
+			System.out.println("====================================");
+			System.out.println("DAO - CADASTRANDO CONTA");
+			System.out.println("CPF: " + conta.getUsuarioCPF());
+			System.out.println("Nome: " + conta.getNomeConta());
+			System.out.println("Tipo: " + conta.getTipoConta());
+			System.out.println("Saldo: " + conta.getSaldoInicial());
+			System.out.println("Banco: " + conta.getBanco());
+			System.out.println("Ativa: " + conta.isAtiva());
 
-            conexao = Conexao.getConnection();
+			conexao = Conexao.getConnection();
 
-            System.out.println("Conexão com banco OK.");
+			System.out.println("Conexão com banco OK.");
 
-            pstmt = conexao.prepareStatement(sql);
+			pstmt = conexao.prepareStatement(sql);
 
-            pstmt.setString(1, conta.getUsuarioCPF());
-            pstmt.setString(2, conta.getNomeConta());
-            pstmt.setString(3, conta.getTipoConta());
-            pstmt.setDouble(4, conta.getSaldoInicial());
-            pstmt.setString(5, conta.getBanco());
-            pstmt.setBoolean(6, conta.isAtiva());
+			pstmt.setString(1, conta.getUsuarioCPF());
+			pstmt.setString(2, conta.getNomeConta());
+			pstmt.setString(3, conta.getTipoConta());
+			pstmt.setDouble(4, conta.getSaldoInicial());
+			pstmt.setString(5, conta.getBanco());
+			pstmt.setBoolean(6, conta.isAtiva());
 
-            int linhasAfetadas = pstmt.executeUpdate();
+			int linhasAfetadas = pstmt.executeUpdate();
 
-            System.out.println(
-                    "Linhas inseridas: " + linhasAfetadas);
+			System.out.println("Linhas inseridas: " + linhasAfetadas);
 
-            System.out.println("====================================");
+			System.out.println("====================================");
 
-            return linhasAfetadas > 0;
+			return linhasAfetadas > 0;
 
-        } catch (SQLException e) {
+		} catch (SQLException e) {
 
-            System.out.println("====================================");
-            System.out.println("ERRO SQL AO CADASTRAR CONTA");
-            System.out.println("====================================");
+			System.out.println("====================================");
+			System.out.println("ERRO SQL AO CADASTRAR CONTA");
+			System.out.println("====================================");
 
-            System.out.println("Mensagem: " + e.getMessage());
-            System.out.println("Código SQL: " + e.getErrorCode());
-            System.out.println("Estado SQL: " + e.getSQLState());
+			System.out.println("Mensagem: " + e.getMessage());
+			System.out.println("Código SQL: " + e.getErrorCode());
+			System.out.println("Estado SQL: " + e.getSQLState());
 
-            e.printStackTrace();
+			e.printStackTrace();
 
-            return false;
+			return false;
 
-        } finally {
+		} finally {
 
-            Conexao.closeConnection(
-                    conexao,
-                    pstmt
-            );
-        }
-    }
+			Conexao.closeConnection(conexao, pstmt, null);
+		}
+	}
 
-   
-    public ArrayList<ContaFinanceiraModel> listar(String cpf) {
+	public ArrayList<ContaFinanceiraModel> listar(String cpf) {
 
-        ArrayList<ContaFinanceiraModel> lista = new ArrayList<>();
+		ArrayList<ContaFinanceiraModel> lista = new ArrayList<>();
 
-        String sql = "SELECT * FROM conta_financeira WHERE usuario_CPF = ?";
+		String sql = "SELECT * FROM conta_financeira WHERE usuario_CPF = ?";
 
-        try {
+		try {
 
-            conexao = Conexao.getConnection();
-            pstmt = conexao.prepareStatement(sql);
+			conexao = Conexao.getConnection();
+			pstmt = conexao.prepareStatement(sql);
 
-            pstmt.setString(1, cpf);
+			pstmt.setString(1, cpf);
 
-            rs = pstmt.executeQuery();
+			rs = pstmt.executeQuery();
 
-            while (rs.next()) {
+			while (rs.next()) {
 
-                ContaFinanceiraModel conta = new ContaFinanceiraModel();
+				ContaFinanceiraModel conta = new ContaFinanceiraModel();
 
-                conta.setID_ContaFinanceira(rs.getInt("id_conta_financeira"));
-                conta.setUsuarioCPF(rs.getString("usuario_CPF"));
-                conta.setNomeConta(rs.getString("nome_conta"));
-                conta.setTipoConta(rs.getString("tipo_conta"));
-                conta.setSaldoInicial(rs.getDouble("saldo_inicial"));
-                conta.setBanco(rs.getString("banco"));
-                conta.setAtiva(rs.getBoolean("ativa"));
+				conta.setID_ContaFinanceira(rs.getInt("id_conta_financeira"));
+				conta.setUsuarioCPF(rs.getString("usuario_CPF"));
+				conta.setNomeConta(rs.getString("nome_conta"));
+				conta.setTipoConta(rs.getString("tipo_conta"));
+				conta.setSaldoInicial(rs.getDouble("saldo_inicial"));
+				conta.setBanco(rs.getString("banco"));
+				conta.setAtiva(rs.getBoolean("ativa"));
 
-                lista.add(conta);
+				lista.add(conta);
 
-            }
+			}
 
-        } catch (SQLException e) {
+		} catch (SQLException e) {
 
-            e.printStackTrace();
+			e.printStackTrace();
 
-        } finally {
+		} finally {
 
-            Conexao.closeConnection(conexao, pstmt, rs);
+			Conexao.closeConnection(conexao, pstmt, rs);
 
-        }
+		}
 
-        return lista;
+		return lista;
 
-    }
+	}
 
-    
-    public ContaFinanceiraModel buscarPorID(int id) {
+	public ContaFinanceiraModel buscarPorID(int id) {
 
-        String sql = "SELECT * FROM conta_financeira WHERE id_conta_financeira = ?";
+		String sql = "SELECT * FROM conta_financeira WHERE id_conta_financeira = ?";
 
-        try {
+		try {
 
-            conexao = Conexao.getConnection();
-            pstmt = conexao.prepareStatement(sql);
+			conexao = Conexao.getConnection();
+			pstmt = conexao.prepareStatement(sql);
 
-            pstmt.setInt(1, id);
+			pstmt.setInt(1, id);
 
-            rs = pstmt.executeQuery();
+			rs = pstmt.executeQuery();
 
-            if (rs.next()) {
+			if (rs.next()) {
 
-                ContaFinanceiraModel conta = new ContaFinanceiraModel();
+				ContaFinanceiraModel conta = new ContaFinanceiraModel();
 
-                conta.setID_ContaFinanceira(rs.getInt("id_conta_financeira"));
-                conta.setUsuarioCPF(rs.getString("usuario_CPF"));
-                conta.setNomeConta(rs.getString("nome_conta"));
-                conta.setTipoConta(rs.getString("tipo_conta"));
-                conta.setSaldoInicial(rs.getDouble("saldo_inicial"));
-                conta.setBanco(rs.getString("banco"));
-                conta.setAtiva(rs.getBoolean("ativa"));
+				conta.setID_ContaFinanceira(rs.getInt("id_conta_financeira"));
+				conta.setUsuarioCPF(rs.getString("usuario_CPF"));
+				conta.setNomeConta(rs.getString("nome_conta"));
+				conta.setTipoConta(rs.getString("tipo_conta"));
+				conta.setSaldoInicial(rs.getDouble("saldo_inicial"));
+				conta.setBanco(rs.getString("banco"));
+				conta.setAtiva(rs.getBoolean("ativa"));
 
-                return conta;
+				return conta;
 
-            }
+			}
 
-        } catch (SQLException e) {
+		} catch (SQLException e) {
 
-            e.printStackTrace();
+			e.printStackTrace();
 
-        } finally {
+		} finally {
 
-            Conexao.closeConnection(conexao, pstmt, rs);
+			Conexao.closeConnection(conexao, pstmt, rs);
 
-        }
+		}
 
-        return null;
+		return null;
 
-    }
+	}
 
-    
-    public boolean atualizar(ContaFinanceiraModel conta) {
+	public boolean atualizar(ContaFinanceiraModel conta) {
 
-        String sql = "UPDATE conta_financeira SET "
-                + "nome_conta=?, tipo_conta=?, saldo_inicial=?, banco=?, ativa=? "
-                + "WHERE id_conta_financeira=?";
+		String sql = "UPDATE conta_financeira SET nome_conta=?, tipo_conta=?, saldo_inicial=?, banco=?, ativa=? "
+				+ "WHERE id_conta_financeira=?";
 
-        try {
+		try {
 
-            conexao = Conexao.getConnection();
-            pstmt = conexao.prepareStatement(sql);
+			conexao = Conexao.getConnection();
+			pstmt = conexao.prepareStatement(sql);
 
-            pstmt.setString(1, conta.getNomeConta());
-            pstmt.setString(2, conta.getTipoConta());
-            pstmt.setDouble(3, conta.getSaldoInicial());
-            pstmt.setString(4, conta.getBanco());
-            pstmt.setBoolean(5, conta.isAtiva());
-            pstmt.setInt(6, conta.getID_ContaFinanceira());
+			pstmt.setString(1, conta.getNomeConta());
+			pstmt.setString(2, conta.getTipoConta());
+			pstmt.setDouble(3, conta.getSaldoInicial());
+			pstmt.setString(4, conta.getBanco());
+			pstmt.setBoolean(5, conta.isAtiva());
+			pstmt.setInt(6, conta.getID_ContaFinanceira());
 
-            pstmt.executeUpdate();
+			pstmt.executeUpdate();
 
-            return true;
+			return true;
 
-        } catch (SQLException e) {
+		} catch (SQLException e) {
 
-            e.printStackTrace();
-            return false;
+			e.printStackTrace();
+			return false;
 
-        } finally {
+		} finally {
 
-            Conexao.closeConnection(conexao, pstmt);
+			Conexao.closeConnection(conexao, pstmt, null);
 
-        }
+		}
 
-    }
-    
-    public boolean possuiMovimentacoes(int idConta) {
+	}
 
-        String sql =
-                "SELECT COUNT(*) AS total " +
-                "FROM transferencia " +
-                "WHERE conta_financeira_id = ?";
+	public boolean possuiMovimentacoes(int idConta) {
 
-        try {
+		String sql = "SELECT COUNT(*) AS total FROM transferencia WHERE conta_financeira_id = ?";
 
-            conexao = Conexao.getConnection();
+		try {
 
-            pstmt = conexao.prepareStatement(sql);
+			conexao = Conexao.getConnection();
 
-            pstmt.setInt(1, idConta);
+			pstmt = conexao.prepareStatement(sql);
 
-            rs = pstmt.executeQuery();
+			pstmt.setInt(1, idConta);
 
-            if (rs.next()) {
+			rs = pstmt.executeQuery();
 
-                return rs.getInt("total") > 0;
-            }
+			if (rs.next()) {
 
-        } catch (SQLException e) {
+				return rs.getInt("total") > 0;
+			}
 
-            e.printStackTrace();
+		} catch (SQLException e) {
 
-        } finally {
+			e.printStackTrace();
 
-            Conexao.closeConnection(
-                    conexao,
-                    pstmt,
-                    rs
-            );
-        }
+		} finally {
 
-        return false;
-    }
+			Conexao.closeConnection(conexao, pstmt, rs);
+		}
 
-    
-    public boolean excluir(int id) {
+		return false;
+	}
 
-        String sql =
-                "DELETE FROM conta_financeira " +
-                "WHERE id_conta_financeira = ?";
+	public boolean excluir(int id) {
 
-        try {
+		String sql = "DELETE FROM conta_financeira WHERE id_conta_financeira = ?";
 
-            conexao = Conexao.getConnection();
+		try {
 
-            pstmt = conexao.prepareStatement(sql);
+			conexao = Conexao.getConnection();
 
-            pstmt.setInt(1, id);
+			pstmt = conexao.prepareStatement(sql);
 
-            int linhas =
-                    pstmt.executeUpdate();
+			pstmt.setInt(1, id);
 
-            return linhas > 0;
+			int linhas = pstmt.executeUpdate();
 
-        } catch (SQLException e) {
+			return linhas > 0;
 
-            System.out.println(
-                    "ERRO AO EXCLUIR CONTA: "
-                    + e.getMessage()
-            );
+		} catch (SQLException e) {
 
-            e.printStackTrace();
+			System.out.println("ERRO AO EXCLUIR CONTA: " + e.getMessage());
 
-            return false;
+			e.printStackTrace();
 
-        } finally {
+			return false;
 
-            Conexao.closeConnection(
-                    conexao,
-                    pstmt
-            );
-        }
-    }	
+		} finally {
+
+			Conexao.closeConnection(conexao, pstmt, null);
+		}
+	}
 
 }

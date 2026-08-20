@@ -20,23 +20,6 @@ public class Conexao {
 			throw new RuntimeException("Erro na conexão com o banco de dados", e);
 		}
 	}
-
-	// Fechar conexão e PreparedStatement
-	public static void closeConnection(Connection conexao, PreparedStatement pstmt) {
-		try {
-			if (pstmt != null) {
-				pstmt.close();
-			}
-			if (conexao != null) {
-				conexao.close();
-			}
-		} catch (SQLException e) {
-			e.printStackTrace();
-		}
-
-	}
-
-	// Fechar conexão, PreparedStatement e ResultSet
 	public static void closeConnection(Connection conexao, PreparedStatement pstmt, ResultSet rs) {
 		try {
 			if (rs != null) {
@@ -51,19 +34,6 @@ public class Conexao {
 		} catch (SQLException e) {
 			e.printStackTrace();
 		}
-	}
-
-	// Testar conexão
-	public static void main(String[] args) {
-		try {
-			Connection conexao = getConnection();
-			if (conexao != null) {
-				System.out.println("Conexão bem-sucedida!");
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-
 	}
 
 }
