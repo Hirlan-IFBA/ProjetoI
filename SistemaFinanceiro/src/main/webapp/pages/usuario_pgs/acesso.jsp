@@ -166,8 +166,10 @@
 
 							Lembrar-me
 
-						</label> <a href="#"> Esqueci minha senha </a>
+						</label> 
+						<a href="${pageContext.request.contextPath}/pages/usuario_pgs/RecSenha.jsp">
 
+	Esqueci minha senha </a>
 					</div>
 
 
